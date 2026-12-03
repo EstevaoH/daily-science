@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
 import {
+  ArrowLeft,
   Atom,
   BarChart3,
   BookOpen,
@@ -494,7 +496,7 @@ function StatsOverview({
   );
 }
 
-export default function FisicaDiaria() {
+export default function FisicaDiaria({ devMode = false }: { devMode?: boolean }) {
   const persisted = usePersistedGameState();
   const countdown = useMidnightCountdown();
 
@@ -746,6 +748,11 @@ export default function FisicaDiaria() {
               <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-400">
                 {question.edition}
               </span>
+              {devMode && (
+                <span className="font-mono text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-300">
+                  DEV
+                </span>
+              )}
             </div>
           </div>
 
@@ -968,72 +975,82 @@ export default function FisicaDiaria() {
         </article>
       </main>
 
-      <footer className="border-t border-zinc-900 bg-zinc-950/90 mt-auto">
-        <div className="max-w-2xl mx-auto px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
-          <div className="flex items-center gap-2 flex-wrap justify-center sm:justify-start">
-            <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
-              <Wrench className="h-3.5 w-3.5 text-zinc-500" />
-              Modo Desenvolvedor:
-            </span>
-            <div className="flex items-center gap-1">
-              {DAILY_QUESTIONS.map((q, idx) => {
-                const isCurrent = idx === questionIndex;
-                const qProgress = persisted.progressByQuestion[q.id];
-                const qSolved = qProgress?.solved;
-                const qFailed =
-                  !qSolved && (qProgress?.attempts.length ?? 0) >= MAX_ATTEMPTS;
-                return (
-                  <button
-                    key={q.id}
-                    type="button"
-                    onClick={() => handleSwitchQuestion(idx)}
-                    title={`${q.edition} — ${q.area} (${q.difficulty})`}
-                    className={`relative px-2.5 py-1 rounded-md font-mono text-[11px] border transition-colors cursor-pointer ${isCurrent
-                      ? "bg-zinc-800 border-zinc-600 text-zinc-100 font-semibold"
-                      : "bg-zinc-900/70 border-zinc-800/80 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700"
-                      }`}
-                  >
-                    {q.edition}
-                    {qSolved && (
-                      <span
-                        aria-label="Concluída"
-                        className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-[#22c55e] ring-2 ring-zinc-950"
-                      />
-                    )}
-                    {qFailed && (
-                      <span
-                        aria-label="Esgotada"
-                        className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-[#ef4444] ring-2 ring-zinc-950"
-                      />
-                    )}
-                  </button>
-                );
-              })}
+      {devMode && (
+        <footer className="border-t border-zinc-900 bg-zinc-950/90 mt-auto">
+          <div className="max-w-2xl mx-auto px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
+            <div className="flex items-center gap-2 flex-wrap justify-center sm:justify-start">
+              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-amber-400/90">
+                <Wrench className="h-3.5 w-3.5 text-amber-400/80" />
+                Modo Dev:
+              </span>
+              <div className="flex items-center gap-1">
+                {DAILY_QUESTIONS.map((q, idx) => {
+                  const isCurrent = idx === questionIndex;
+                  const qProgress = persisted.progressByQuestion[q.id];
+                  const qSolved = qProgress?.solved;
+                  const qFailed =
+                    !qSolved && (qProgress?.attempts.length ?? 0) >= MAX_ATTEMPTS;
+                  return (
+                    <button
+                      key={q.id}
+                      type="button"
+                      onClick={() => handleSwitchQuestion(idx)}
+                      title={`${q.edition} — ${q.area} (${q.difficulty})`}
+                      className={`relative px-2.5 py-1 rounded-md font-mono text-[11px] border transition-colors cursor-pointer ${isCurrent
+                        ? "bg-zinc-800 border-zinc-600 text-zinc-100 font-semibold"
+                        : "bg-zinc-900/70 border-zinc-800/80 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700"
+                        }`}
+                    >
+                      {q.edition}
+                      {qSolved && (
+                        <span
+                          aria-label="Concluída"
+                          className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-[#22c55e] ring-2 ring-zinc-950"
+                        />
+                      )}
+                      {qFailed && (
+                        <span
+                          aria-label="Esgotada"
+                          className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-[#ef4444] ring-2 ring-zinc-950"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 flex-wrap justify-center">
+              <button
+                type="button"
+                onClick={handleResetCurrentQuestion}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700 transition-colors cursor-pointer"
+                title="Limpa apenas as tentativas desta questão"
+              >
+                <RotateCcw className="h-3 w-3" />
+                Refazer atual
+              </button>
+              <button
+                type="button"
+                onClick={handleResetAllStorage}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-red-950/80 bg-red-950/30 text-red-400/90 hover:text-red-300 hover:border-red-800/70 transition-colors cursor-pointer"
+                title="Limpa todo o progresso e estatísticas do localStorage"
+              >
+                <Trash2 className="h-3 w-3" />
+                Resetar localStorage
+              </button>
+              <Link
+                href="/"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700 transition-colors"
+                title="Voltar para a versão normal do jogo"
+              >
+                <ArrowLeft className="h-3 w-3" />
+                Sair
+              </Link>
             </div>
           </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleResetCurrentQuestion}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700 transition-colors cursor-pointer"
-              title="Limpa apenas as tentativas desta questão"
-            >
-              <RotateCcw className="h-3 w-3" />
-              Refazer atual
-            </button>
-            <button
-              type="button"
-              onClick={handleResetAllStorage}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-red-950/80 bg-red-950/30 text-red-400/90 hover:text-red-300 hover:border-red-800/70 transition-colors cursor-pointer"
-              title="Limpa todo o progresso e estatísticas do localStorage"
-            >
-              <Trash2 className="h-3 w-3" />
-              Resetar localStorage
-            </button>
-          </div>
-        </div>
-      </footer>
+        </footer>
+      )}
 
       {activeModal === "result" && isFinished && (
         <div
