@@ -24,9 +24,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Física Diária — O Desafio Diário de Física",
+  title: "ENEM Diário — Desafios Diários por Área do Conhecimento",
   description:
-    "Teste seu raciocínio físico todos os dias em uma questão conceitual de múltipla escolha inspirada no Termo.",
+    "Teste seu raciocínio todos os dias nas 4 áreas temáticas do ENEM: Ciências da Natureza, Matemática, Ciências Humanas e Linguagens.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

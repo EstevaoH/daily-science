@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import FisicaDiaria from "@/components/FisicaDiaria";
 
 export const metadata: Metadata = {
-  title: "Física Diária — Modo Desenvolvedor",
+  title: "ENEM Diário — Modo Desenvolvedor",
   description:
-    "Ambiente de testes do Física Diária para navegar entre edições e resetar o progresso local.",
+    "Ambiente de testes do ENEM Diário para navegar entre edições, alternar áreas temáticas e resetar o progresso local.",
 };
 
 export default function DevPage() {
