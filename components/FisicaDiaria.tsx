@@ -20,6 +20,7 @@ import {
   GraduationCap,
   HelpCircle,
   Loader2,
+  PenLine,
   RefreshCw,
   RotateCcw,
   Share2,
@@ -41,6 +42,14 @@ import {
   QuestionProgress,
 } from "@/app/types/question";
 import { DAILY_QUESTIONS, EDITIONS, ENEM_AREAS } from "@/app/utils/questions";
+import {
+  ESSAY_AXES,
+  getDailyEssayPrompt,
+} from "@/app/utils/essayPrompts";
+import { EssayEvaluation, SavedEssayState } from "@/app/types/essay";
+import RedacaoEnem from "@/components/RedacaoEnem";
+
+type ActiveTab = EnemArea | "redacao";
 
 const MAX_ATTEMPTS = 4;
 
@@ -72,6 +81,7 @@ interface PersistedState {
   stats: PlayerStats;
   statsByArea: Record<EnemArea, PlayerStats>;
   activityByDate: Record<string, DayActivity>;
+  essaysByPromptId: Record<string, SavedEssayState>;
 }
 
 const STORAGE_KEY = "enem-diario:v1";
@@ -103,6 +113,7 @@ const DEFAULT_PERSISTED_STATE: PersistedState = {
     linguagens: createEmptyStats(),
   },
   activityByDate: {},
+  essaysByPromptId: {},
 };
 
 const ENEM_AREA_META: Record<
@@ -608,6 +619,7 @@ function readStorageSnapshot(): PersistedState {
         parsed.activityByDate,
         normalizedProgress
       ),
+      essaysByPromptId: parsed.essaysByPromptId ?? {},
     };
     return cachedParsedState;
   } catch {
@@ -1149,9 +1161,14 @@ export default function FisicaDiaria({ devMode = false }: { devMode?: boolean })
     ? Array.from({ length: 7 }, (_, idx) => shiftLocalDateKey(todayKey, idx - 6))
     : [];
 
-  const [selectedArea, setSelectedArea] = useState<EnemArea>("natureza");
+  const [activeTab, setActiveTab] = useState<ActiveTab>("natureza");
+  const selectedArea: EnemArea =
+    activeTab === "redacao" ? "natureza" : activeTab;
+  const isEssayTab = activeTab === "redacao";
   const [editionIndex, setEditionIndex] = useState<number>(0);
   const [apiSeed, setApiSeed] = useState<string>("daily");
+  const [essaySeed, setEssaySeed] = useState<string>("daily");
+  const [essayAxisFilter, setEssayAxisFilter] = useState<string>("all");
   const [selectedYear, setSelectedYear] = useState<number | "auto">("auto");
   const [loadedBatch, setLoadedBatch] = useState<{
     key: string;
@@ -1277,6 +1294,25 @@ export default function FisicaDiaria({ devMode = false }: { devMode?: boolean })
     (s) => s.finished
   ).length;
 
+  const currentEssayPrompt = getDailyEssayPrompt(
+    effectiveDate,
+    currentEdition,
+    essaySeed,
+    essayAxisFilter
+  );
+  const isDailyEssayTheme = essaySeed === "daily" && essayAxisFilter === "all";
+  const currentEssayState: SavedEssayState = persisted.essaysByPromptId[
+    currentEssayPrompt.id
+  ] ?? {
+    title: "",
+    text: "",
+    customTheme: "",
+    evaluation: null,
+  };
+  const isEssayEvaluated = Boolean(currentEssayState.evaluation);
+  const completedTasksInEdition =
+    completedAreasInEdition + (isEssayEvaluated ? 1 : 0);
+
   const nextPendingArea = editionAreaStatuses.find(
     (s) => s.areaId !== selectedArea && !s.finished
   )?.areaId;
@@ -1341,6 +1377,7 @@ export default function FisicaDiaria({ devMode = false }: { devMode?: boolean })
     }
 
     writeStorageState({
+      ...persisted,
       progressByQuestion: nextProgressByQuestion,
       stats: nextGlobalStats,
       statsByArea: nextStatsByArea,
@@ -1387,7 +1424,22 @@ export default function FisicaDiaria({ devMode = false }: { devMode?: boolean })
         return;
       }
 
-      if (activeModal !== "none" || isFinished || isLoadingQuestion) return;
+      const target = event.target as HTMLElement | null;
+      const isTypingField =
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLSelectElement ||
+        Boolean(target?.isContentEditable);
+
+      if (
+        isTypingField ||
+        isEssayTab ||
+        activeModal !== "none" ||
+        isFinished ||
+        isLoadingQuestion
+      ) {
+        return;
+      }
 
       const key = event.key.toUpperCase();
       const mapNumberToLetter: Record<string, OptionLetter> = {
@@ -1406,16 +1458,50 @@ export default function FisicaDiaria({ devMode = false }: { devMode?: boolean })
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activeModal, isFinished, isLoadingQuestion, question.options]);
+  }, [activeModal, isEssayTab, isFinished, isLoadingQuestion, question.options]);
 
-  // Trocar aba de área temática do ENEM
-  const handleSelectArea = (area: EnemArea) => {
+  // Trocar aba (áreas objetivas ou Redação)
+  const handleSelectTab = (tab: ActiveTab) => {
     clearTimers();
     setShakingLetter(null);
     setPulsingLetter(null);
     setActiveModal("none");
     setCopied(false);
-    setSelectedArea(area);
+    setActiveTab(tab);
+  };
+
+  // Atualizar rascunho/avaliação da Redação no localStorage
+  const handleUpdateEssayState = (nextEssay: SavedEssayState) => {
+    writeStorageState({
+      ...persisted,
+      essaysByPromptId: {
+        ...persisted.essaysByPromptId,
+        [currentEssayPrompt.id]: nextEssay,
+      },
+    });
+  };
+
+  // Registrar conclusão da Redação no Track de Dias
+  const handleEssayEvaluated = (evaluation: EssayEvaluation) => {
+    const localDateKey = getLocalDateKey(new Date());
+    const nextActivityByDate = recordDayActivity(
+      persisted.activityByDate,
+      localDateKey,
+      currentEssayPrompt.id,
+      "linguagens",
+      evaluation.totalScore >= 600
+    );
+    writeStorageState({
+      ...persisted,
+      essaysByPromptId: {
+        ...persisted.essaysByPromptId,
+        [currentEssayPrompt.id]: {
+          ...currentEssayState,
+          evaluation,
+        },
+      },
+      activityByDate: nextActivityByDate,
+    });
   };
 
   // Compartilhar resultado (WhatsApp / X)
@@ -1461,16 +1547,27 @@ export default function FisicaDiaria({ devMode = false }: { devMode?: boolean })
     setActiveModal("none");
     setCopied(false);
     setApiSeed("daily");
+    setEssaySeed("daily");
     setEditionIndex(idx);
   };
 
-  // Modo Desenvolvedor: resetar apenas a questão atual
+  // Modo Desenvolvedor: resetar apenas a questão ou redação atual
   const handleResetCurrentQuestion = () => {
     clearTimers();
     setShakingLetter(null);
     setPulsingLetter(null);
     setActiveModal("none");
     setCopied(false);
+
+    if (isEssayTab) {
+      const nextEssays = { ...persisted.essaysByPromptId };
+      delete nextEssays[currentEssayPrompt.id];
+      writeStorageState({
+        ...persisted,
+        essaysByPromptId: nextEssays,
+      });
+      return;
+    }
 
     const nextProgress = { ...persisted.progressByQuestion };
     delete nextProgress[question.id];
@@ -1599,17 +1696,17 @@ export default function FisicaDiaria({ devMode = false }: { devMode?: boolean })
           CONTEÚDO PRINCIPAL — ABAS DO ENEM + CARD DA QUESTÃO
          ==================================================================== */}
       <main className="flex-1 w-full max-w-2xl mx-auto px-4 py-5 sm:py-7 flex flex-col justify-center gap-4">
-        {/* Abas das 4 Áreas Temáticas do ENEM */}
-        <section aria-label="Áreas temáticas do ENEM" className="space-y-2.5">
+        {/* Abas das 4 Áreas Temáticas + Redação ENEM */}
+        <section aria-label="Áreas temáticas e Redação do ENEM" className="space-y-2.5">
           <div
             role="tablist"
-            aria-label="Selecione uma área do ENEM"
-            className="grid grid-cols-2 sm:grid-cols-4 gap-2"
+            aria-label="Selecione uma área do ENEM ou Redação"
+            className="grid grid-cols-2 sm:grid-cols-5 gap-2"
           >
             {ENEM_AREAS.map((area) => {
               const meta = ENEM_AREA_META[area.id];
               const Icon = meta.icon;
-              const isSelected = selectedArea === area.id;
+              const isSelected = activeTab === area.id;
               const status = editionAreaStatuses.find(
                 (s) => s.areaId === area.id
               );
@@ -1620,14 +1717,14 @@ export default function FisicaDiaria({ devMode = false }: { devMode?: boolean })
                   type="button"
                   role="tab"
                   aria-selected={isSelected}
-                  onClick={() => handleSelectArea(area.id)}
+                  onClick={() => handleSelectTab(area.id)}
                   title={`${area.label} — ${area.description}`}
                   className={`relative flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border text-left transition-all cursor-pointer ${isSelected
                     ? meta.activeTab
                     : "bg-zinc-900/60 border-zinc-800/80 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700 hover:bg-zinc-900"
                     }`}
                 >
-                  <span className="flex items-center gap-2 min-w-0">
+                  <span className="flex items-center gap-1.5 min-w-0">
                     <Icon
                       className={`h-4 w-4 shrink-0 ${isSelected ? meta.iconColor : "text-zinc-500"
                         }`}
@@ -1662,35 +1759,110 @@ export default function FisicaDiaria({ devMode = false }: { devMode?: boolean })
                 </button>
               );
             })}
+
+            {/* 5ª Aba: Redação ENEM com correção por IA */}
+            <button
+              type="button"
+              role="tab"
+              aria-selected={isEssayTab}
+              onClick={() => handleSelectTab("redacao")}
+              title={
+                isEssayEvaluated && currentEssayState.evaluation
+                  ? `Redação ENEM — Avaliada (${currentEssayState.evaluation.totalScore}/1000)`
+                  : "Redação ENEM — Escreva e receba correção por IA nas 5 competências"
+              }
+              className={`col-span-2 sm:col-span-1 relative flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                isEssayTab
+                  ? "bg-emerald-500/14 border-emerald-500/45 text-emerald-200 shadow-[0_0_20px_-8px_rgba(34,197,94,0.45)]"
+                  : "bg-zinc-900/60 border-zinc-800/80 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700 hover:bg-zinc-900"
+              }`}
+            >
+              <span className="flex items-center gap-1.5 min-w-0">
+                <PenLine
+                  className={`h-4 w-4 shrink-0 ${
+                    isEssayTab ? "text-emerald-400" : "text-zinc-500"
+                  }`}
+                />
+                <span className="text-xs font-semibold truncate">Redação</span>
+              </span>
+
+              {isEssayEvaluated ? (
+                <span
+                  aria-label="Redação avaliada"
+                  className="h-4.5 w-4.5 rounded-full bg-[#22c55e]/20 border border-[#22c55e]/50 text-[#22c55e] flex items-center justify-center shrink-0"
+                >
+                  <Check className="h-2.5 w-2.5 stroke-[3]" />
+                </span>
+              ) : (
+                <span
+                  aria-label="Pendente"
+                  className={`h-2 w-2 rounded-full shrink-0 ${
+                    isEssayTab ? "bg-emerald-400" : "bg-zinc-700"
+                  }`}
+                />
+              )}
+            </button>
           </div>
 
-          {/* Barra discreta de progresso diário entre as 4 áreas */}
+          {/* Barra discreta de progresso diário entre as 4 áreas + Redação */}
           <div className="flex items-center justify-between gap-3 px-1">
             <span className="text-[11px] text-zinc-500">
-              {areaMeta.label}{" "}
-              <span className="hidden sm:inline text-zinc-600">
-                •{" "}
-                {
-                  ENEM_AREAS.find((a) => a.id === question.enemArea)
-                    ?.description
-                }
-              </span>
+              {isEssayTab ? (
+                <>
+                  Redação ENEM{" "}
+                  <span className="hidden sm:inline text-zinc-600">
+                    • Avaliação por IA nas 5 competências do INEP
+                  </span>
+                </>
+              ) : (
+                <>
+                  {areaMeta.label}{" "}
+                  <span className="hidden sm:inline text-zinc-600">
+                    •{" "}
+                    {
+                      ENEM_AREAS.find((a) => a.id === question.enemArea)
+                        ?.description
+                    }
+                  </span>
+                </>
+              )}
             </span>
             <div className="flex items-center gap-2 shrink-0">
               <div className="w-16 h-1.5 rounded-full bg-zinc-900 border border-zinc-800 overflow-hidden">
                 <div
                   className="h-full bg-[#22c55e] transition-all duration-500"
-                  style={{ width: `${(completedAreasInEdition / 4) * 100}%` }}
+                  style={{ width: `${(completedTasksInEdition / 5) * 100}%` }}
                 />
               </div>
               <span className="font-mono text-[11px] text-zinc-400">
-                {completedAreasInEdition}/4 hoje
+                {completedTasksInEdition}/5 hoje
               </span>
             </div>
           </div>
         </section>
 
-        {/* Card da Questão */}
+        {/* Conteúdo da Aba: Redação ou Questão Objetiva */}
+        {isEssayTab ? (
+          <RedacaoEnem
+            prompt={currentEssayPrompt}
+            savedState={currentEssayState}
+            axes={ESSAY_AXES}
+            selectedAxis={essayAxisFilter}
+            isDailyTheme={isDailyEssayTheme}
+            devMode={devMode}
+            onSelectAxis={(axis) => {
+              setEssayAxisFilter(axis);
+              setEssaySeed(axis === "all" ? "daily" : `axis-${Date.now()}`);
+            }}
+            onRollTheme={() => setEssaySeed(`roll-${Date.now()}`)}
+            onResetToDailyTheme={() => {
+              setEssayAxisFilter("all");
+              setEssaySeed("daily");
+            }}
+            onUpdateState={handleUpdateEssayState}
+            onEvaluated={handleEssayEvaluated}
+          />
+        ) : (
         <article className="rounded-2xl border border-zinc-800/90 bg-zinc-900/65 shadow-2xl shadow-black/50 p-5 sm:p-7">
           {isLoadingQuestion ? (
             <div className="py-10 flex flex-col items-center justify-center gap-3 text-center">
@@ -1960,7 +2132,7 @@ export default function FisicaDiaria({ devMode = false }: { devMode?: boolean })
                     {nextPendingArea && (
                       <button
                         type="button"
-                        onClick={() => handleSelectArea(nextPendingArea)}
+                        onClick={() => handleSelectTab(nextPendingArea)}
                         className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-100 font-medium text-xs sm:text-sm transition-colors cursor-pointer"
                       >
                         Ir para {ENEM_AREA_META[nextPendingArea].shortLabel}
@@ -1981,6 +2153,7 @@ export default function FisicaDiaria({ devMode = false }: { devMode?: boolean })
             </>
           )}
         </article>
+        )}
 
         {/* Faixa compacta de Track dos últimos 7 dias */}
         <button
@@ -2298,7 +2471,7 @@ export default function FisicaDiaria({ devMode = false }: { devMode?: boolean })
               {nextPendingArea && (
                 <button
                   type="button"
-                  onClick={() => handleSelectArea(nextPendingArea)}
+                  onClick={() => handleSelectTab(nextPendingArea)}
                   className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-100 font-semibold text-sm transition-colors cursor-pointer"
                 >
                   Continuar para {ENEM_AREA_META[nextPendingArea].label}

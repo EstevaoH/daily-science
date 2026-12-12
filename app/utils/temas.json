@@ -1,0 +1,752 @@
+[
+    {
+        "id": 1,
+        "eixo": "Tecnologia e Sociedade",
+        "tema": "Os desafios da regulamentação da inteligência artificial no mercado de trabalho brasileiro"
+    },
+    {
+        "id": 2,
+        "eixo": "Tecnologia e Sociedade",
+        "tema": "O impacto da desinformação e das fake news no processo democrático do Brasil"
+    },
+    {
+        "id": 3,
+        "eixo": "Tecnologia e Sociedade",
+        "tema": "A manipulação do comportamento do usuário pelo controle de dados nas redes sociais"
+    },
+    {
+        "id": 4,
+        "eixo": "Tecnologia e Sociedade",
+        "tema": "Os efeitos da hiperconectividade na saúde mental dos jovens brasileiros"
+    },
+    {
+        "id": 5,
+        "eixo": "Tecnologia e Sociedade",
+        "tema": "A exclusão digital como fator de aprofundamento da desigualdade social no Brasil"
+    },
+    {
+        "id": 6,
+        "eixo": "Tecnologia e Sociedade",
+        "tema": "Os riscos da exposição excessiva de crianças e adolescentes na internet (sharenting)"
+    },
+    {
+        "id": 7,
+        "eixo": "Tecnologia e Sociedade",
+        "tema": "Caminhos para combater o cyberbullying e a cultura do cancelamento no ambiente virtual"
+    },
+    {
+        "id": 8,
+        "eixo": "Tecnologia e Sociedade",
+        "tema": "Os desafios da segurança cibernética e a proteção de dados pessoais no Brasil"
+    },
+    {
+        "id": 9,
+        "eixo": "Tecnologia e Sociedade",
+        "tema": "O vício em apostas esportivas online e seus impactos socioeconômicos nas famílias brasileiras"
+    },
+    {
+        "id": 10,
+        "eixo": "Tecnologia e Sociedade",
+        "tema": "A obsolescência programada e os desafios do descarte do lixo eletrônico no país"
+    },
+    {
+        "id": 11,
+        "eixo": "Tecnologia e Sociedade",
+        "tema": "O papel das redes sociais na polarização política e na intolerância no Brasil"
+    },
+    {
+        "id": 12,
+        "eixo": "Tecnologia e Sociedade",
+        "tema": "Desafios para democratizar o acesso à banda larga em áreas rurais e periféricas"
+    },
+    {
+        "id": 13,
+        "eixo": "Tecnologia e Sociedade",
+        "tema": "Os impactos dos deepfakes na privacidade e na dignidade da pessoa humana"
+    },
+    {
+        "id": 14,
+        "eixo": "Tecnologia e Sociedade",
+        "tema": "A precarização do trabalho mediado por aplicativos de entrega e transporte no Brasil"
+    },
+    {
+        "id": 15,
+        "eixo": "Tecnologia e Sociedade",
+        "tema": "A dependência tecnológica e a perda da autonomia cognitiva na sociedade contemporânea"
+    },
+    {
+        "id": 16,
+        "eixo": "Tecnologia e Sociedade",
+        "tema": "O uso de algoritmos de reconhecimento facial e o risco do racismo algorítmico"
+    },
+    {
+        "id": 17,
+        "eixo": "Tecnologia e Sociedade",
+        "tema": "Os desafios do combate à pirataria digital e a proteção dos direitos autorais no Brasil"
+    },
+    {
+        "id": 18,
+        "eixo": "Meio Ambiente e Sustentabilidade",
+        "tema": "Os impactos das mudanças climáticas e dos eventos extremos nas populações vulneráveis do Brasil"
+    },
+    {
+        "id": 19,
+        "eixo": "Meio Ambiente e Sustentabilidade",
+        "tema": "Desafios para combater o desmatamento ilegal e as queimadas nos biomas brasileiros"
+    },
+    {
+        "id": 20,
+        "eixo": "Meio Ambiente e Sustentabilidade",
+        "tema": "A crise hídrica no Brasil e a necessidade de gestão sustentável dos recursos naturais"
+    },
+    {
+        "id": 21,
+        "eixo": "Meio Ambiente e Sustentabilidade",
+        "tema": "Os entraves para a efetivação da coleta seletiva e da reciclagem de resíduos sólidos no país"
+    },
+    {
+        "id": 22,
+        "eixo": "Meio Ambiente e Sustentabilidade",
+        "tema": "O avanço do garimpo ilegal e seus impactos sobre os povos indígenas e o meio ambiente"
+    },
+    {
+        "id": 23,
+        "eixo": "Meio Ambiente e Sustentabilidade",
+        "tema": "A transição energética no Brasil: potencialidades e desafios para o uso de fontes limpas"
+    },
+    {
+        "id": 24,
+        "eixo": "Meio Ambiente e Sustentabilidade",
+        "tema": "Os impactos do uso indiscriminado de agrotóxicos na saúde pública e na biodiversidade"
+    },
+    {
+        "id": 25,
+        "eixo": "Meio Ambiente e Sustentabilidade",
+        "tema": "O racismo ambiental e a desigualdade no acesso ao saneamento básico no Brasil"
+    },
+    {
+        "id": 26,
+        "eixo": "Meio Ambiente e Sustentabilidade",
+        "tema": "Desafios para a preservação da biodiversidade marinha e o combate à poluição plástica"
+    },
+    {
+        "id": 27,
+        "eixo": "Meio Ambiente e Sustentabilidade",
+        "tema": "A importância da agricultura familiar e da agroecologia para a segurança alimentar sustentável"
+    },
+    {
+        "id": 28,
+        "eixo": "Meio Ambiente e Sustentabilidade",
+        "tema": "O papel do consumo consciente na redução da pegada ecológica da sociedade brasileira"
+    },
+    {
+        "id": 29,
+        "eixo": "Meio Ambiente e Sustentabilidade",
+        "tema": "Os desafios do planejamento urbano sustentável diante do crescimento das ilhas de calor"
+    },
+    {
+        "id": 30,
+        "eixo": "Meio Ambiente e Sustentabilidade",
+        "tema": "A proteção dos animais silvestres e o combate ao tráfico ilegal de fauna no Brasil"
+    },
+    {
+        "id": 31,
+        "eixo": "Meio Ambiente e Sustentabilidade",
+        "tema": "Caminhos para conciliar o desenvolvimento do agronegócio e a preservação ambiental"
+    },
+    {
+        "id": 32,
+        "eixo": "Meio Ambiente e Sustentabilidade",
+        "tema": "A erosão costeira e os desafios de adaptação das cidades litorâneas brasileiras"
+    },
+    {
+        "id": 33,
+        "eixo": "Meio Ambiente e Sustentabilidade",
+        "tema": "O desperdício de alimentos no Brasil e suas implicações sociais e ambientais"
+    },
+    {
+        "id": 34,
+        "eixo": "Sociedade e Direitos Humanos",
+        "tema": "A persistência da insegurança alimentar e da fome na sociedade brasileira"
+    },
+    {
+        "id": 35,
+        "eixo": "Sociedade e Direitos Humanos",
+        "tema": "Desafios para erradicar o trabalho análogo à escravidão no Brasil contemporâneo"
+    },
+    {
+        "id": 36,
+        "eixo": "Sociedade e Direitos Humanos",
+        "tema": "A invisibilidade da população em situação de rua e os entraves para sua reinserção social"
+    },
+    {
+        "id": 37,
+        "eixo": "Sociedade e Direitos Humanos",
+        "tema": "Os desafios do envelhecimento populacional e o combate ao etarismo no Brasil"
+    },
+    {
+        "id": 38,
+        "eixo": "Sociedade e Direitos Humanos",
+        "tema": "A persistência da violência contra a mulher e a eficácia das medidas protetivas no país"
+    },
+    {
+        "id": 39,
+        "eixo": "Sociedade e Direitos Humanos",
+        "tema": "Caminhos para combater o racismo estrutural e promover a igualdade racial no Brasil"
+    },
+    {
+        "id": 40,
+        "eixo": "Sociedade e Direitos Humanos",
+        "tema": "Os desafios da inclusão social e profissional das pessoas com deficiência (PcD)"
+    },
+    {
+        "id": 41,
+        "eixo": "Sociedade e Direitos Humanos",
+        "tema": "A crise do sistema carcerário brasileiro e os obstáculos para a ressocialização de egressos"
+    },
+    {
+        "id": 42,
+        "eixo": "Sociedade e Direitos Humanos",
+        "tema": "O combate à intolerância religiosa e a proteção das religiões de matriz africana no Brasil"
+    },
+    {
+        "id": 43,
+        "eixo": "Sociedade e Direitos Humanos",
+        "tema": "Os desafios para garantir os direitos e a demarcação de terras dos povos quilombolas"
+    },
+    {
+        "id": 44,
+        "eixo": "Sociedade e Direitos Humanos",
+        "tema": "O trabalho infantil no Brasil: causas socioeconômicas e caminhos para sua erradicação"
+    },
+    {
+        "id": 45,
+        "eixo": "Sociedade e Direitos Humanos",
+        "tema": "A sub-representação feminina nos espaços de poder e na política brasileira"
+    },
+    {
+        "id": 46,
+        "eixo": "Sociedade e Direitos Humanos",
+        "tema": "Os desafios da mobilidade urbana e o direito à cidade nas metrópoles brasileiras"
+    },
+    {
+        "id": 47,
+        "eixo": "Sociedade e Direitos Humanos",
+        "tema": "O déficit habitacional e a precarização das moradias nas periferias do Brasil"
+    },
+    {
+        "id": 48,
+        "eixo": "Sociedade e Direitos Humanos",
+        "tema": "A violência contra a população LGBTQIA+ e os desafios para a garantia de direitos civis"
+    },
+    {
+        "id": 49,
+        "eixo": "Sociedade e Direitos Humanos",
+        "tema": "O acolhimento e a integração socioeconômica de refugiados e imigrantes no Brasil"
+    },
+    {
+        "id": 50,
+        "eixo": "Sociedade e Direitos Humanos",
+        "tema": "A importância da doação de órgãos e os entraves culturais e logísticos no Brasil"
+    },
+    {
+        "id": 51,
+        "eixo": "Sociedade e Direitos Humanos",
+        "tema": "O abandono afetivo e material de idosos e a responsabilidade da família e do Estado"
+    },
+    {
+        "id": 52,
+        "eixo": "Saúde e Bem-Estar",
+        "tema": "O estigma associado às doenças mentais e os desafios do atendimento psicológico no SUS"
+    },
+    {
+        "id": 53,
+        "eixo": "Saúde e Bem-Estar",
+        "tema": "A queda na cobertura vacinal no Brasil e o risco do retorno de doenças erradicadas"
+    },
+    {
+        "id": 54,
+        "eixo": "Saúde e Bem-Estar",
+        "tema": "O aumento da obesidade infantil no Brasil e a influência da publicidade de ultraprocessados"
+    },
+    {
+        "id": 55,
+        "eixo": "Saúde e Bem-Estar",
+        "tema": "Os desafios do combate ao tabagismo e ao uso de cigarros eletrônicos entre os jovens"
+    },
+    {
+        "id": 56,
+        "eixo": "Saúde e Bem-Estar",
+        "tema": "A automedicação no Brasil e os riscos da resistência bacteriana à saúde pública"
+    },
+    {
+        "id": 57,
+        "eixo": "Saúde e Bem-Estar",
+        "tema": "Os impactos da síndrome de burnout na saúde do trabalhador brasileiro"
+    },
+    {
+        "id": 58,
+        "eixo": "Saúde e Bem-Estar",
+        "tema": "Desafios para garantir o acesso integral à saúde da população neurodivergente (TEA e TDAH)"
+    },
+    {
+        "id": 59,
+        "eixo": "Saúde e Bem-Estar",
+        "tema": "A pobreza menstrual e seus impactos na saúde e na dignidade de mulheres e meninas"
+    },
+    {
+        "id": 60,
+        "eixo": "Saúde e Bem-Estar",
+        "tema": "Os desafios do enfrentamento às arboviroses (dengue, zika e chikungunya) nas cidades brasileiras"
+    },
+    {
+        "id": 61,
+        "eixo": "Saúde e Bem-Estar",
+        "tema": "A gravidez na adolescência no Brasil: causas sociais e consequências para o futuro dos jovens"
+    },
+    {
+        "id": 62,
+        "eixo": "Saúde e Bem-Estar",
+        "tema": "O sedentarismo na sociedade contemporânea e o papel das políticas públicas de esporte e lazer"
+    },
+    {
+        "id": 63,
+        "eixo": "Saúde e Bem-Estar",
+        "tema": "Os desafios da doação de sangue no Brasil e a importância da conscientização social"
+    },
+    {
+        "id": 64,
+        "eixo": "Saúde e Bem-Estar",
+        "tema": "A dependência química e os desafios das políticas de prevenção e tratamento no país"
+    },
+    {
+        "id": 65,
+        "eixo": "Saúde e Bem-Estar",
+        "tema": "Os impactos da pressão estética e dos padrões de beleza na saúde física e mental"
+    },
+    {
+        "id": 66,
+        "eixo": "Saúde e Bem-Estar",
+        "tema": "A humanização do parto e o combate à violência obstétrica no sistema de saúde brasileiro"
+    },
+    {
+        "id": 67,
+        "eixo": "Saúde e Bem-Estar",
+        "tema": "Desafios para a prevenção e o diagnóstico precoce do câncer no Brasil"
+    },
+    {
+        "id": 68,
+        "eixo": "Educação e Ciência",
+        "tema": "Os desafios da evasão escolar no ensino médio brasileiro e suas causas socioeconômicas"
+    },
+    {
+        "id": 69,
+        "eixo": "Educação e Ciência",
+        "tema": "A importância da educação financeira nas escolas para o combate ao endividamento no Brasil"
+    },
+    {
+        "id": 70,
+        "eixo": "Educação e Ciência",
+        "tema": "Os desafios da alfabetização na idade certa e o combate ao analfabetismo funcional"
+    },
+    {
+        "id": 71,
+        "eixo": "Educação e Ciência",
+        "tema": "A valorização dos profissionais da educação básica como pilar para o desenvolvimento do país"
+    },
+    {
+        "id": 72,
+        "eixo": "Educação e Ciência",
+        "tema": "O papel da educação midiática no combate à desinformação nas escolas brasileiras"
+    },
+    {
+        "id": 73,
+        "eixo": "Educação e Ciência",
+        "tema": "Os desafios da inclusão de alunos com deficiência no ensino regular brasileiro"
+    },
+    {
+        "id": 74,
+        "eixo": "Educação e Ciência",
+        "tema": "O impacto da fuga de cérebros e a necessidade de investimento em ciência e pesquisa no Brasil"
+    },
+    {
+        "id": 75,
+        "eixo": "Educação e Ciência",
+        "tema": "A importância da divulgação científica para combater o negacionismo na sociedade"
+    },
+    {
+        "id": 76,
+        "eixo": "Educação e Ciência",
+        "tema": "Os desafios da educação de jovens e adultos (EJA) para a redução da desigualdade social"
+    },
+    {
+        "id": 77,
+        "eixo": "Educação e Ciência",
+        "tema": "O combate à violência nas escolas e a promoção da cultura de paz no ambiente escolar"
+    },
+    {
+        "id": 78,
+        "eixo": "Educação e Ciência",
+        "tema": "A democratização do acesso ao ensino superior e a importância das políticas de permanência"
+    },
+    {
+        "id": 79,
+        "eixo": "Educação e Ciência",
+        "tema": "Os desafios da educação sexual nas escolas como ferramenta de prevenção e cidadania"
+    },
+    {
+        "id": 80,
+        "eixo": "Educação e Ciência",
+        "tema": "O papel da educação ambiental na formação de cidadãos ecologicamente responsáveis"
+    },
+    {
+        "id": 81,
+        "eixo": "Educação e Ciência",
+        "tema": "Os impactos da desigualdade de infraestrutura escolar no aprendizado dos estudantes"
+    },
+    {
+        "id": 82,
+        "eixo": "Educação e Ciência",
+        "tema": "A relevância do ensino de história e cultura afro-brasileira e indígena na educação básica"
+    },
+    {
+        "id": 83,
+        "eixo": "Educação e Ciência",
+        "tema": "Os desafios do ensino técnico e profissionalizante para a inserção dos jovens no mercado"
+    },
+    {
+        "id": 84,
+        "eixo": "Cultura, Esporte e Identidade",
+        "tema": "A preservação do patrimônio histórico e cultural brasileiro diante da negligência estatal"
+    },
+    {
+        "id": 85,
+        "eixo": "Cultura, Esporte e Identidade",
+        "tema": "Os desafios da democratização do acesso à leitura e o fortalecimento das bibliotecas públicas"
+    },
+    {
+        "id": 86,
+        "eixo": "Cultura, Esporte e Identidade",
+        "tema": "A valorização das culturas periféricas e o combate à criminalização de suas expressões artísticas"
+    },
+    {
+        "id": 87,
+        "eixo": "Cultura, Esporte e Identidade",
+        "tema": "O papel do esporte como ferramenta de inclusão social e transformação de vidas no Brasil"
+    },
+    {
+        "id": 88,
+        "eixo": "Cultura, Esporte e Identidade",
+        "tema": "Os desafios para a preservação das línguas indígenas e da memória cultural dos povos originários"
+    },
+    {
+        "id": 89,
+        "eixo": "Cultura, Esporte e Identidade",
+        "tema": "A importância do incentivo ao cinema nacional para o fortalecimento da identidade cultural"
+    },
+    {
+        "id": 90,
+        "eixo": "Cultura, Esporte e Identidade",
+        "tema": "Os desafios da democratização do acesso aos museus e espaços culturais no Brasil"
+    },
+    {
+        "id": 91,
+        "eixo": "Cultura, Esporte e Identidade",
+        "tema": "O preconceito linguístico no Brasil e seus impactos na autoestima e na cidadania"
+    },
+    {
+        "id": 92,
+        "eixo": "Cultura, Esporte e Identidade",
+        "tema": "A valorização do esporte paralímpico e os desafios de visibilidade e patrocínio no país"
+    },
+    {
+        "id": 93,
+        "eixo": "Cultura, Esporte e Identidade",
+        "tema": "Os impactos do turismo predatório na preservação cultural e ambiental de comunidades locais"
+    },
+    {
+        "id": 94,
+        "eixo": "Cultura, Esporte e Identidade",
+        "tema": "A preservação da memória histórica como instrumento para evitar a repetição de erros do passado"
+    },
+    {
+        "id": 95,
+        "eixo": "Cultura, Esporte e Identidade",
+        "tema": "Os desafios do fomento à cultura popular e ao artesanato tradicional brasileiro"
+    },
+    {
+        "id": 96,
+        "eixo": "Cultura, Esporte e Identidade",
+        "tema": "A desigualdade de gênero no esporte brasileiro e a busca por equidade de oportunidades"
+    },
+    {
+        "id": 97,
+        "eixo": "Economia e Trabalho",
+        "tema": "Os desafios da informalidade no mercado de trabalho brasileiro e a falta de proteção social"
+    },
+    {
+        "id": 98,
+        "eixo": "Economia e Trabalho",
+        "tema": "O endividamento das famílias brasileiras e os impactos do consumismo na sociedade"
+    },
+    {
+        "id": 99,
+        "eixo": "Economia e Trabalho",
+        "tema": "Os desafios do empreendedorismo feminino e a superação das barreiras socioeconômicas"
+    },
+    {
+        "id": 100,
+        "eixo": "Economia e Trabalho",
+        "tema": "Os impactos da automação e das novas tecnologias no futuro das profissões no Brasil"
+    },
+    {
+        "id": 101,
+        "eixo": "Economia e Trabalho",
+        "tema": "Os desafios da invisibilidade do trabalho de cuidado realizado majoritariamente por mulheres no Brasil"
+    },
+    {
+        "id": 102,
+        "eixo": "Economia e Trabalho",
+        "tema": "A redução da jornada de trabalho e a busca pelo equilíbrio entre produtividade e qualidade de vida"
+    },
+    {
+        "id": 103,
+        "eixo": "Economia e Trabalho",
+        "tema": "Os entraves para a inserção de jovens no primeiro emprego formal no Brasil"
+    },
+    {
+        "id": 104,
+        "eixo": "Economia e Trabalho",
+        "tema": "A persistência da desigualdade salarial entre homens e mulheres no mercado de trabalho brasileiro"
+    },
+    {
+        "id": 105,
+        "eixo": "Economia e Trabalho",
+        "tema": "O papel da economia criativa na geração de emprego, renda e desenvolvimento local no Brasil"
+    },
+    {
+        "id": 106,
+        "eixo": "Economia e Trabalho",
+        "tema": "Os desafios do trabalho remoto (home office) diante dos limites entre vida pessoal e profissional"
+    },
+    {
+        "id": 107,
+        "eixo": "Economia e Trabalho",
+        "tema": "A economia circular como alternativa sustentável para a geração de renda e redução de resíduos"
+    },
+    {
+        "id": 108,
+        "eixo": "Economia e Trabalho",
+        "tema": "Os impactos do envelhecimento populacional sobre a sustentabilidade do sistema previdenciário brasileiro"
+    },
+    {
+        "id": 109,
+        "eixo": "Economia e Trabalho",
+        "tema": "O fortalecimento das micro e pequenas empresas como motor de redução das desigualdades regionais"
+    },
+    {
+        "id": 110,
+        "eixo": "Economia e Trabalho",
+        "tema": "A importância da justiça tributária para o enfrentamento da concentração de renda no Brasil"
+    },
+    {
+        "id": 111,
+        "eixo": "Economia e Trabalho",
+        "tema": "O cooperativismo e a economia solidária como estratégias de combate à pobreza no país"
+    },
+    {
+        "id": 112,
+        "eixo": "Economia e Trabalho",
+        "tema": "Os desafios da requalificação profissional diante das rápidas transformações do mercado contemporâneo"
+    },
+    {
+        "id": 113,
+        "eixo": "Cidadania, Política e Justiça",
+        "tema": "A importância do engajamento político da juventude para o fortalecimento da democracia brasileira"
+    },
+    {
+        "id": 114,
+        "eixo": "Cidadania, Política e Justiça",
+        "tema": "Os entraves para garantir o amplo acesso à Justiça às populações de baixa renda no Brasil"
+    },
+    {
+        "id": 115,
+        "eixo": "Cidadania, Política e Justiça",
+        "tema": "A transparência na gestão pública como ferramenta de combate à corrupção e exercício da cidadania"
+    },
+    {
+        "id": 116,
+        "eixo": "Cidadania, Política e Justiça",
+        "tema": "Os desafios para reduzir a violência e a mortalidade no trânsito brasileiro"
+    },
+    {
+        "id": 117,
+        "eixo": "Cidadania, Política e Justiça",
+        "tema": "O papel da liberdade de imprensa na consolidação da democracia e no combate a abusos de poder"
+    },
+    {
+        "id": 118,
+        "eixo": "Cidadania, Política e Justiça",
+        "tema": "Os desafios para a proteção dos direitos do consumidor no comércio eletrônico brasileiro"
+    },
+    {
+        "id": 119,
+        "eixo": "Cidadania, Política e Justiça",
+        "tema": "A invisibilidade social provocada pela falta de registro civil e documentação básica no Brasil"
+    },
+    {
+        "id": 120,
+        "eixo": "Cidadania, Política e Justiça",
+        "tema": "Caminhos para a socioeducação e reintegração de adolescentes em conflito com a lei no país"
+    },
+    {
+        "id": 121,
+        "eixo": "Cidadania, Política e Justiça",
+        "tema": "O papel das políticas de prevenção social no enfrentamento à criminalidade urbana no Brasil"
+    },
+    {
+        "id": 122,
+        "eixo": "Cidadania, Política e Justiça",
+        "tema": "A abstenção eleitoral e os desafios para ampliar a participação consciente nas eleições brasileiras"
+    },
+    {
+        "id": 123,
+        "eixo": "Cidadania, Política e Justiça",
+        "tema": "A atuação do terceiro setor e do voluntariado no fortalecimento da solidariedade e da cidadania"
+    },
+    {
+        "id": 124,
+        "eixo": "Cidadania, Política e Justiça",
+        "tema": "Os desafios do combate ao crime organizado e à vulnerabilidade territorial nas cidades brasileiras"
+    },
+    {
+        "id": 125,
+        "eixo": "Tecnologia e Sociedade",
+        "tema": "Os impactos do consumo excessivo de vídeos curtos na capacidade de concentração e aprendizagem dos jovens"
+    },
+    {
+        "id": 126,
+        "eixo": "Tecnologia e Sociedade",
+        "tema": "O uso ético da inteligência artificial na educação básica e superior brasileira"
+    },
+    {
+        "id": 127,
+        "eixo": "Tecnologia e Sociedade",
+        "tema": "A vulnerabilidade da população idosa diante do aumento dos golpes virtuais e fraudes bancárias"
+    },
+    {
+        "id": 128,
+        "eixo": "Tecnologia e Sociedade",
+        "tema": "A telemedicina como instrumento de democratização do acesso à saúde em regiões remotas do Brasil"
+    },
+    {
+        "id": 129,
+        "eixo": "Tecnologia e Sociedade",
+        "tema": "Os desafios da construção de cidades inteligentes e inclusivas no contexto urbano brasileiro"
+    },
+    {
+        "id": 130,
+        "eixo": "Tecnologia e Sociedade",
+        "tema": "A responsabilidade das grandes plataformas digitais na moderação de discursos de ódio na internet"
+    },
+    {
+        "id": 131,
+        "eixo": "Meio Ambiente e Sustentabilidade",
+        "tema": "Os desafios da preservação do Cerrado e da Caatinga diante do avanço da degradação ambiental"
+    },
+    {
+        "id": 132,
+        "eixo": "Meio Ambiente e Sustentabilidade",
+        "tema": "A bioeconomia na Amazônia como caminho para conciliar conservação florestal e desenvolvimento social"
+    },
+    {
+        "id": 133,
+        "eixo": "Meio Ambiente e Sustentabilidade",
+        "tema": "Os entraves para a prevenção de enchentes e deslizamentos em áreas urbanas de risco no Brasil"
+    },
+    {
+        "id": 134,
+        "eixo": "Meio Ambiente e Sustentabilidade",
+        "tema": "Os impactos socioambientais da indústria da moda rápida (fast fashion) na sociedade de consumo"
+    },
+    {
+        "id": 135,
+        "eixo": "Meio Ambiente e Sustentabilidade",
+        "tema": "O mercado de créditos de carbono e o protagonismo brasileiro na agenda climática global"
+    },
+    {
+        "id": 136,
+        "eixo": "Meio Ambiente e Sustentabilidade",
+        "tema": "A poluição sonora nos grandes centros urbanos e seus reflexos na saúde e qualidade de vida"
+    },
+    {
+        "id": 137,
+        "eixo": "Saúde e Bem-Estar",
+        "tema": "Os distúrbios do sono na sociedade contemporânea e seus impactos na saúde coletiva brasileira"
+    },
+    {
+        "id": 138,
+        "eixo": "Saúde e Bem-Estar",
+        "tema": "Os desafios do diagnóstico precoce e do acesso a tratamentos para pessoas com doenças raras no Brasil"
+    },
+    {
+        "id": 139,
+        "eixo": "Saúde e Bem-Estar",
+        "tema": "A expansão dos desertos alimentares nas periferias urbanas e o direito à alimentação saudável"
+    },
+    {
+        "id": 140,
+        "eixo": "Saúde e Bem-Estar",
+        "tema": "Os impactos do consumo abusivo de álcool na saúde pública e na violência social no Brasil"
+    },
+    {
+        "id": 141,
+        "eixo": "Saúde e Bem-Estar",
+        "tema": "A importância da ampliação dos cuidados paliativos e da saúde integral da pessoa idosa no SUS"
+    },
+    {
+        "id": 142,
+        "eixo": "Educação e Ciência",
+        "tema": "Os desafios da expansão do ensino em tempo integral para a redução das desigualdades educacionais"
+    },
+    {
+        "id": 143,
+        "eixo": "Educação e Ciência",
+        "tema": "A valorização da pesquisa científica nas universidades públicas como fator de soberania nacional"
+    },
+    {
+        "id": 144,
+        "eixo": "Educação e Ciência",
+        "tema": "Os obstáculos para a permanência de estudantes indígenas e quilombolas no ensino superior brasileiro"
+    },
+    {
+        "id": 145,
+        "eixo": "Educação e Ciência",
+        "tema": "A educação para o trânsito nas escolas como estratégia preventiva para salvar vidas"
+    },
+    {
+        "id": 146,
+        "eixo": "Educação e Ciência",
+        "tema": "Os desafios da integração entre famílias e escolas na formação cidadã de crianças e adolescentes"
+    },
+    {
+        "id": 147,
+        "eixo": "Cultura, Esporte e Identidade",
+        "tema": "O combate à xenofobia regional e aos estereótipos culturais dentro da sociedade brasileira"
+    },
+    {
+        "id": 148,
+        "eixo": "Cultura, Esporte e Identidade",
+        "tema": "A valorização da gastronomia regional como patrimônio cultural imaterial do Brasil"
+    },
+    {
+        "id": 149,
+        "eixo": "Cultura, Esporte e Identidade",
+        "tema": "Os desafios da democratização do acesso ao teatro e às artes cênicas nas cidades brasileiras"
+    },
+    {
+        "id": 150,
+        "eixo": "Cultura, Esporte e Identidade",
+        "tema": "A importância das festas populares tradicionais para a identidade cultural e a economia local no Brasil"
+    }
+]
