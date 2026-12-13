@@ -44,16 +44,6 @@ ENEM Diário #01 (Redação) — 880/1000 ✍️
 C1: 160 | C2: 200 | C3: 160 | C4: 160 | C5: 200
 ```
 
-### 🛠️ Modo Desenvolvedor (`/dev`)
-Rota dedicada para testes e curadoria sem poluir a tela principal (`/`):
-- Alternar entre edições (`#01`, `#02`, `#03`) e filtrar o ano da prova (`Auto` ou `2017`–`2023`).
-- **Sortear API:** puxa um novo conjunto de 4 questões reais da `api.enem.dev`.
-- **Preencher exemplo (Dev):** insere uma redação completa na aba de Redação para testar a correção da IA em 1 clique.
-- **Simular dias:** popula histórico fictício no Track de Dias para testar o calendário de 7 e 28 dias.
-- **Refazer atual** e **Resetar localStorage**.
-
----
-
 ## 🛠️ Stack Tecnológica
 
 - **Framework:** [Next.js 16](https://nextjs.org/) (App Router + Route Handlers + Turbopack)
