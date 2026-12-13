@@ -1,144 +1,149 @@
-⚛️ Física Diária (Protótipo)
+# 🎓 ENEM Diário
 
-Um jogo diário de perguntas e raciocínio lógico em Física com mecânica de eliminação progressiva, feedback pedagógico imediato e compartilhamento social — inspirado na experiência do Termo / Wordle.
+Plataforma educativa de desafios diários para o **ENEM**, inspirada no ritmo, na estética minimalista em *dark mode* e no engajamento social do **Termo / Wordle**.
 
-🎯 Visão Geral do Projeto
+Todos os dias, o estudante enfrenta **4 questões objetivas oficiais do ENEM** (uma por área do conhecimento) e uma **proposta de Redação dissertativo-argumentativa** corrigida por inteligência artificial segundo a Matriz de Referência oficial do INEP.
 
-O Física Diária transforma o estudo e a divulgação da Física em um hábito diário rápido e engajador. Todos os dias, uma nova questão conceitual ou de raciocínio físico é disponibilizada para todos os jogadores simultaneamente.
+---
 
-Diferente de quizzes tradicionais onde o erro apenas encerra a tentativa, o jogo utiliza distratores comentados: ao escolher uma alternativa incorreta, o jogador recebe uma micro-explicação imediata sobre por que aquela opção está errada antes de tentar novamente entre as alternativas restantes.
+## ✨ Principais Funcionalidades
 
-✨ Principais Funcionalidades
+### 📚 4 Áreas Temáticas Oficiais do ENEM
+- **Ciências da Natureza** (Física, Química e Biologia)
+- **Matemática** e suas Tecnologias
+- **Ciências Humanas** (História, Geografia, Filosofia e Sociologia)
+- **Linguagens**, Códigos e suas Tecnologias
 
-Desafio Único Diário: Uma questão curada por dia abrangendo diferentes áreas (Mecânica, Termodinâmica, Óptica, Eletromagnetismo e Física Moderna).
+### 🎯 Mecânica de Jogo (Estilo Termo)
+- **5 alternativas (`A`–`E`) com limite de 4 tentativas:** acertar de 1ª garante pontuação máxima (*Nota 1000 — 100 pts*).
+- **Feedback imediato e eliminação progressiva:** alternativas incorretas são bloqueadas e revelam feedback educativo; ao esgotar as 4 tentativas, o gabarito correto é revelado automaticamente.
+- **Questões oficiais via API (`api.enem.dev`):** seleção diária determinística a partir das provas do ENEM (2017–2023), com suporte a imagens originais das provas/alternativas, cache no servidor e *fallback* automático para banco local caso a API esteja indisponível.
+- **Atalhos de teclado:** teclas `A`–`E` (ou `1`–`5`) para responder e `Esc` para fechar modais.
 
-Múltipla Escolha com Eliminação (A–E): 5 alternativas por questão. Alternativas incorretas são bloqueadas e revelam dicas pedagógicas curtas.
+### ✍️ Aba de Redação ENEM com Correção por IA
+- **Banco com 150 temas** organizados em **8 eixos temáticos** (`app/utils/temas.json`), com tema do dia automático, filtro por eixo, sorteio de temas e opção de **Tema livre**.
+- **Textos motivadores** expansíveis e editor com salvamento automático de rascunho no `localStorage`.
+- **Métricas em tempo real:** contagem de palavras, parágrafos e estimativa de linhas na folha oficial do ENEM (`~linhas/30`).
+- **Avaliação nas 5 Competências do ENEM (0 a 1000):** integração com API compatível com OpenAI (`/v1/chat/completions` — FreeAI), retornando:
+  - Nota total (`0`–`1000`) e notas individuais (`0, 40, 80, 120, 160, 200`) para **C1, C2, C3, C4 e C5**.
+  - **Checklist dos 5 elementos da Proposta de Intervenção (C5):** Agente, Ação, Meio/Modo, Finalidade e Detalhamento.
+  - Parecer geral, pontos fortes e sugestões práticas para subir a nota.
 
-Pontuação por Eficiência: O desempenho do jogador é medido pelo número de tentativas até encontrar a resposta correta (1/5 a 5/5).
+### 📊 Estatísticas, Track de Dias & Compartilhamento
+- **Track de Dias (Frequência Diária):** faixa semanal dos últimos 7 dias na tela principal e **heatmap interativo de 28 dias** no modal de Estatísticas (com sequência de dias ativos, recorde e detalhes por dia).
+- **Estatísticas Globais + Filtro por Área:** jogos disputados, taxa de acerto de 1ª, sequência, recorde e distribuição de tentativas (`1ª`, `2ª`, `3ª`, `4ª` e `Errou`).
+- **Compartilhamento sem spoilers** pronto para WhatsApp e X:
 
-Resolução Comentada: Ao concluir o desafio do dia, o jogador tem acesso à explicação física completa do fenômeno abordado.
-
-Estatísticas Locais (localStorage): Acompanhamento de partidas jogadas, taxa de acerto de primeira, sequência atual (streak) e distribuição de tentativas.
-
-Compartilhamento Social sem Spoilers: Geração automática de resumo visual em emojis para compartilhar resultados em redes sociais e grupos de estudo:
-
-⚛️ Física Diária #01 — Acertei de 2ª!
-🟥🟩⬜⬜⬜
-Jogue em: [link-do-projeto]
-
-
-🛠️ Stack Tecnológica (Protótipo)
-
-Front-end: React (Hooks & Functional Components)
-
-Estilização: Tailwind CSS (Dark Mode minimalista e responsivo)
-
-Ícones: Lucide React
-
-Persistência de Dados (MVP): localStorage do navegador
-
-Formatação Matemática: Suporte a símbolos físicos e notação científica
-
-🗂️ Estrutura de Dados das Questões
-
-Cada desafio diário segue o seguinte esquema JSON para facilitar a manutenção e futura integração com um banco de dados ou CMS:
-
-{
-  "id": 1,
-  "edition": "#01",
-  "date": "2026-12-03",
-  "area": "Mecânica",
-  "difficulty": "Médio",
-  "statement": "Enunciado completo da questão de Física...",
-  "options": [
-    {
-      "letter": "A",
-      "text": "Texto da alternativa A",
-      "isCorrect": false,
-      "feedback": "Micro-explicação pedagógica do porquê esta alternativa está incorreta."
-    },
-    {
-      "letter": "B",
-      "text": "Texto da alternativa B",
-      "isCorrect": true,
-      "feedback": "Correto! Explicação breve da confirmação."
-    }
-  ],
-  "fullExplanation": "Resolução detalhada contextualizando as leis e princípios físicos envolvidos na questão."
-}
-
-
-🚀 Como Rodar Localmente
-
-Clone o repositório:
-
-git clone https://github.com/seu-usuario/fisica-diaria.git
-cd fisica-diaria
-
-
-Instale as dependências:
-
-npm install
-
-
-Inicie o servidor de desenvolvimento:
-
-npm run dev
-
-
-Acesse http://localhost:3000 no seu navegador.
-
-🗺️ Roadmap de Evolução
-
-[x] Definição da mecânica de jogo e design pedagógico
-
-[ ] v0.1 (Protótipo): Interface funcional com 5 questões mockadas, sistema de tentativas, estatísticas locais e modo desenvolvedor.
-
-[ ] v0.2 (Conteúdo & LaTeX): Integração com KaTeX para renderização avançada de equações e banco inicial com 30 questões diárias.
-
-[ ] v0.3 (Back-end & Sincronização): Rotação automática de questões via API/Edge Functions baseada no fuso horário e ranking opcional entre turmas.
-
-[ ] v1.0 (Lançamento Público): PWA (instalável no celular), notificações diárias e modo arquivo para jogar edições anteriores.
-
-🤝 Contribuição e Curadoria de Questões
-
-Sugestões de novas questões, melhorias na interface ou correções conceituais são muito bem-vindas! Abra uma Issue ou envie um Pull Request seguindo o modelo de estrutura JSON acima.
-
-Desenvolvido por Estevão • Projeto voltado para educação e divulgação científica em Física.
-=======
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
-
-## Getting Started
-
-First, run the development server:
-
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```text
+ENEM Diário #01 (Ciências da Natureza) - Acertei de 2ª! 🟥🟩⬜⬜
+🎓 Ótimo desempenho (80 pts) • ENEM 2022 • Q.114
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+```text
+ENEM Diário #01 (Redação) — 880/1000 ✍️
+C1: 160 | C2: 200 | C3: 160 | C4: 160 | C5: 200
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 🛠️ Modo Desenvolvedor (`/dev`)
+Rota dedicada para testes e curadoria sem poluir a tela principal (`/`):
+- Alternar entre edições (`#01`, `#02`, `#03`) e filtrar o ano da prova (`Auto` ou `2017`–`2023`).
+- **Sortear API:** puxa um novo conjunto de 4 questões reais da `api.enem.dev`.
+- **Preencher exemplo (Dev):** insere uma redação completa na aba de Redação para testar a correção da IA em 1 clique.
+- **Simular dias:** popula histórico fictício no Track de Dias para testar o calendário de 7 e 28 dias.
+- **Refazer atual** e **Resetar localStorage**.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## 🛠️ Stack Tecnológica
 
-To learn more about Next.js, take a look at the following resources:
+- **Framework:** [Next.js 16](https://nextjs.org/) (App Router + Route Handlers + Turbopack)
+- **Biblioteca de UI:** [React 19](https://react.dev/) + TypeScript
+- **Estilização:** [Tailwind CSS v4](https://tailwindcss.com/)
+- **Ícones:** [Lucide React](https://lucide.dev/)
+- **Persistência local:** `localStorage` via `useSyncExternalStore`
+- **Integrações externas:**
+  - [ENEM API (`api.enem.dev`)](https://docs.enem.dev/) — Questões oficiais de provas anteriores do ENEM
+  - [FreeAI API](https://www.freeai.com/#api) (padrão OpenAI `/v1/chat/completions`) — Avaliação automatizada das redações
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 🗂️ Estrutura do Projeto
 
-## Deploy on Vercel
+```text
+├── app/
+│   ├── api/
+│   │   ├── enem/route.ts         # Proxy + cache das questões oficiais da api.enem.dev
+│   │   └── redacao/route.ts      # Avaliação de redações via IA nos critérios do ENEM
+│   ├── dev/page.tsx              # Rota do Modo Desenvolvedor (/dev)
+│   ├── types/
+│   │   ├── question.tsx          # Tipos das questões objetivas e áreas do ENEM
+│   │   └── essay.tsx             # Tipos da redação e das 5 competências do INEP
+│   ├── utils/
+│   │   ├── questions.tsx         # Banco local de fallback (12 questões em 4 áreas)
+│   │   ├── temas.json            # Base com 150 temas de redação em 8 eixos temáticos
+│   │   └── essayPrompts.tsx      # Gerador de propostas diárias a partir do temas.json
+│   ├── globals.css               # Estilos globais e micro-animações
+│   ├── layout.tsx                # Layout raiz, fontes e metadados
+│   └── page.tsx                  # Rota principal do jogo (/)
+└── components/
+    ├── FisicaDiaria.tsx          # Componente principal (abas ENEM, quiz, track e modais)
+    └── RedacaoEnem.tsx           # Editor e relatório de correção da aba de Redação
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 🚀 Como Rodar Localmente
+
+### Pré-requisitos
+- Node.js 20+
+- npm (ou pnpm/yarn)
+
+### 1. Instale as dependências
+```bash
+npm install
+```
+
+### 2. (Opcional) Configure variáveis de ambiente para a API de IA
+A correção de redações funciona sem chave usando o endpoint gratuito padrão. Caso queira utilizar uma chave ou modelo específico da FreeAI (ou outro provedor compatível com OpenAI), crie um arquivo `.env.local` na raiz do projeto:
+
+```env
+FREEAI_API_KEY=sk-free-sua-chave-aqui
+FREEAI_API_URL=https://api.free.ai/v1/chat/completions
+FREEAI_MODEL=qwen7b
+```
+
+### 3. Inicie o servidor de desenvolvimento
+```bash
+npm run dev
+```
+
+Acesse no navegador:
+- **Versão do jogador:** `http://localhost:3000`
+- **Modo Desenvolvedor:** `http://localhost:3000/dev`
+
+### Scripts disponíveis
+```bash
+npm run dev    # Servidor local com Turbopack
+npm run build  # Build de produção
+npm run start  # Inicia o build de produção
+npm run lint   # Verificação ESLint
+```
+
+---
+
+## 🗺️ Roadmap
+
+- [x] Mecânica de jogo diário com 4 tentativas, feedback por alternativa e animações
+- [x] Expansão para as 4 áreas temáticas oficiais do ENEM + estatísticas globais e por área
+- [x] Integração com a API oficial do ENEM (`api.enem.dev`) com suporte a imagens e fallback offline
+- [x] Track de dias (faixa semanal + heatmap interativo de 28 dias)
+- [x] Aba de Redação ENEM com 150 temas (`temas.json`) e correção por IA nas 5 competências
+- [x] Rota dedicada de Modo Desenvolvedor (`/dev`)
+- [ ] Compartilhamento unificado do dia completo (4 áreas + Redação)
+- [ ] Zoom/lightbox para imagens e gráficos das questões oficiais
+- [ ] Caderno de erros e modo revisão (`/revisao`)
+- [ ] Autenticação e sincronização na nuvem (histórico entre dispositivos)
+
+---
+
+Desenvolvido por **Estevão** • Projeto educativo voltado para preparação diária e gamificada para o ENEM.
