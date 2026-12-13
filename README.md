@@ -109,7 +109,7 @@ A correção de redações funciona sem chave usando o endpoint gratuito padrão
 ```env
 FREEAI_API_KEY=sk-free-sua-chave-aqui
 FREEAI_API_URL=https://api.free.ai/v1/chat/completions
-FREEAI_MODEL=qwen7b
+FREEAI_MODEL=
 ```
 
 ### 3. Inicie o servidor de desenvolvimento
