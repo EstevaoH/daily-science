@@ -22,7 +22,7 @@ Todos os dias, o estudante enfrenta **4 questões objetivas oficiais do ENEM** (
 
 ### ✍️ Aba de Redação ENEM com Correção por IA
 - **Banco com 150 temas** organizados em **8 eixos temáticos** (`app/utils/temas.json`), com tema do dia automático, filtro por eixo, sorteio de temas e opção de **Tema livre**.
-- **Textos motivadores** expansíveis e editor com salvamento automático de rascunho no `localStorage`.
+- **Textos motivadores** expansíveis e editor com salvamento automático de rascunho no `localStorage`, além de **upload de PDF ou imagem** (foto/print da redação manuscrita ou digitalizada, até 8 MB) com extração/transcrição automática.
 - **Métricas em tempo real:** contagem de palavras, parágrafos e estimativa de linhas na folha oficial do ENEM (`~linhas/30`).
 - **Avaliação nas 5 Competências do ENEM (0 a 1000):** integração com API compatível com OpenAI (`/v1/chat/completions` — FreeAI), retornando:
   - Nota total (`0`–`1000`) e notas individuais (`0, 40, 80, 120, 160, 200`) para **C1, C2, C3, C4 e C5**.
@@ -140,7 +140,7 @@ npm run lint   # Verificação ESLint
 - [x] Aba de Redação ENEM com 150 temas (`temas.json`) e correção por IA nas 5 competências
 - [x] Rota dedicada de Modo Desenvolvedor (`/dev`)
 - [ ] Compartilhamento unificado do dia completo (4 áreas + Redação)
-- [ ] Zoom/lightbox para imagens e gráficos das questões oficiais
+- [x] Zoom/lightbox para imagens e gráficos das questões oficiais e fotos de redação
 - [ ] Caderno de erros e modo revisão (`/revisao`)
 - [ ] Autenticação e sincronização na nuvem (histórico entre dispositivos)
 

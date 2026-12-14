@@ -32,6 +32,7 @@ import {
   Wrench,
   X,
   XCircle,
+  ZoomIn,
 } from "lucide-react";
 import {
   DailyQuestion,
@@ -48,6 +49,7 @@ import {
 } from "@/app/utils/essayPrompts";
 import { EssayEvaluation, SavedEssayState } from "@/app/types/essay";
 import RedacaoEnem from "@/components/RedacaoEnem";
+import ImageLightbox, { LightboxImageData } from "@/components/ImageLightbox";
 
 type ActiveTab = EnemArea | "redacao";
 
@@ -1180,6 +1182,13 @@ export default function FisicaDiaria({ devMode = false }: { devMode?: boolean })
   const [shakingLetter, setShakingLetter] = useState<OptionLetter | null>(null);
   const [pulsingLetter, setPulsingLetter] = useState<OptionLetter | null>(null);
   const [copied, setCopied] = useState(false);
+  const [lightboxImage, setLightboxImage] = useState<LightboxImageData | null>(
+    null
+  );
+  const lightboxOpenRef = useRef(false);
+  useEffect(() => {
+    lightboxOpenRef.current = Boolean(lightboxImage);
+  }, [lightboxImage]);
 
   const modalTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const animTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -1418,6 +1427,8 @@ export default function FisicaDiaria({ devMode = false }: { devMode?: boolean })
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
+
+      if (lightboxOpenRef.current) return;
 
       if (event.key === "Escape" && activeModal !== "none") {
         setActiveModal("none");
@@ -1956,9 +1967,18 @@ export default function FisicaDiaria({ devMode = false }: { devMode?: boolean })
                 {question.images && question.images.length > 0 && (
                   <div className="space-y-3">
                     {question.images.map((imgUrl, idx) => (
-                      <div
+                      <button
                         key={imgUrl}
-                        className="rounded-xl bg-zinc-100 border border-zinc-700/60 p-3 flex items-center justify-center overflow-hidden"
+                        type="button"
+                        onClick={() =>
+                          setLightboxImage({
+                            src: imgUrl,
+                            alt: `Imagem ${idx + 1} da ${question.discipline}`,
+                            caption: `${question.discipline} — Imagem ${idx + 1}`,
+                          })
+                        }
+                        title="Clique para ampliar a imagem"
+                        className="group/img relative w-full rounded-xl bg-zinc-100 border border-zinc-700/60 hover:border-emerald-500/70 p-3 flex items-center justify-center overflow-hidden cursor-zoom-in transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/70"
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
@@ -1967,7 +1987,11 @@ export default function FisicaDiaria({ devMode = false }: { devMode?: boolean })
                           loading="lazy"
                           className="max-h-96 w-auto object-contain rounded"
                         />
-                      </div>
+                        <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-zinc-950/85 border border-zinc-700 text-zinc-100 text-[11px] font-medium opacity-85 group-hover/img:opacity-100 transition-opacity">
+                          <ZoomIn className="h-3.5 w-3.5 text-emerald-400" />
+                          Ampliar
+                        </span>
+                      </button>
                     ))}
                   </div>
                 )}
@@ -2047,19 +2071,36 @@ export default function FisicaDiaria({ devMode = false }: { devMode?: boolean })
                               <MathText text={option.text} />
                             </span>
                           )}
-                          {option.image && (
-                            <div className="rounded-lg bg-zinc-100 p-2 inline-flex border border-zinc-700/50">
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img
-                                src={option.image}
-                                alt={`Alternativa ${option.letter}`}
-                                loading="lazy"
-                                className="max-h-36 w-auto object-contain rounded"
-                              />
-                            </div>
-                          )}
                         </div>
                       </button>
+
+                      {option.image && (
+                        <div className="px-3.5 pb-3.5 pl-14 sm:px-4 sm:pb-4 sm:pl-[3.625rem]">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setLightboxImage({
+                                src: option.image as string,
+                                alt: `Alternativa ${option.letter} — ${question.discipline}`,
+                                caption: `${question.discipline} — Alternativa ${option.letter}`,
+                              })
+                            }
+                            title={`Ampliar imagem da alternativa ${option.letter}`}
+                            className="group/optimg relative rounded-lg bg-zinc-100 p-2 inline-flex border border-zinc-700/60 hover:border-emerald-500/70 cursor-zoom-in transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/70"
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={option.image}
+                              alt={`Alternativa ${option.letter}`}
+                              loading="lazy"
+                              className="max-h-36 w-auto object-contain rounded"
+                            />
+                            <span className="absolute top-1.5 right-1.5 h-6 w-6 rounded-md bg-zinc-950/85 border border-zinc-700 text-emerald-400 flex items-center justify-center opacity-85 group-hover/optimg:opacity-100 transition-opacity">
+                              <ZoomIn className="h-3.5 w-3.5" />
+                            </span>
+                          </button>
+                        </div>
+                      )}
 
                       {(isTried || isRevealedCorrect) && (
                         <div
@@ -2718,6 +2759,11 @@ export default function FisicaDiaria({ devMode = false }: { devMode?: boolean })
           </div>
         </div>
       )}
+      {/* Lightbox de Zoom para imagens das questões e alternativas */}
+      <ImageLightbox
+        image={lightboxImage}
+        onClose={() => setLightboxImage(null)}
+      />
     </div>
   );
 }

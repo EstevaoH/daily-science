@@ -1,3 +1,4 @@
+import { inflateSync } from "node:zlib";
 import { NextRequest } from "next/server";
 import {
   CompetencyEvaluation,
@@ -15,6 +16,226 @@ const COMPETENCY_NAMES: Record<CompetencyNumber, string> = {
 };
 
 const VALID_ENEM_SCORES = [0, 40, 80, 120, 160, 200] as const;
+const MAX_FILE_SIZE_BYTES = 8 * 1024 * 1024; // 8 MB
+const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+
+// ============================================================================
+// UTILITÁRIOS DE EXTRAÇÃO DE PDF (TEXTO SELECIONÁVEL E JPEGs EMBUTIDOS)
+// ============================================================================
+
+function decodePdfLiteralString(raw: string): string {
+  let out = "";
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i];
+    if (ch === "\\" && i + 1 < raw.length) {
+      const next = raw[i + 1];
+      if (next === "n") {
+        out += "\n";
+        i++;
+      } else if (next === "r") {
+        out += "\r";
+        i++;
+      } else if (next === "t") {
+        out += "\t";
+        i++;
+      } else if (next === "b") {
+        out += "\b";
+        i++;
+      } else if (next === "f") {
+        out += "\f";
+        i++;
+      } else if (next === "(" || next === ")" || next === "\\") {
+        out += next;
+        i++;
+      } else if (next === "\n" || next === "\r") {
+        i++;
+        if (next === "\r" && raw[i + 1] === "\n") i++;
+      } else if (/[0-7]/.test(next)) {
+        const octMatch = raw.slice(i + 1, i + 4).match(/^[0-7]{1,3}/);
+        if (octMatch) {
+          out += String.fromCharCode(parseInt(octMatch[0], 8));
+          i += octMatch[0].length;
+        }
+      } else {
+        out += next;
+        i++;
+      }
+    } else {
+      out += ch;
+    }
+  }
+  return out;
+}
+
+function decodePdfHexString(hex: string): string {
+  const clean = hex.replace(/\s+/g, "");
+  if (clean.length < 2) return "";
+  const padded = clean.length % 2 === 1 ? `${clean}0` : clean;
+  const bytes: number[] = [];
+  for (let i = 0; i < padded.length; i += 2) {
+    bytes.push(parseInt(padded.slice(i, i + 2), 16));
+  }
+  // UTF-16BE BOM (FE FF)
+  if (bytes.length >= 2 && bytes[0] === 0xfe && bytes[1] === 0xff) {
+    let out = "";
+    for (let i = 2; i + 1 < bytes.length; i += 2) {
+      out += String.fromCharCode((bytes[i] << 8) | bytes[i + 1]);
+    }
+    return out;
+  }
+  // Latin-1 / WinAnsi
+  return Buffer.from(bytes).toString("latin1");
+}
+
+function extractTextOperators(contentStream: string): string {
+  const chunks: string[] = [];
+  const btRegex = /BT([\s\S]*?)ET/g;
+  let btMatch: RegExpExecArray | null;
+
+  while ((btMatch = btRegex.exec(contentStream)) !== null) {
+    const block = btMatch[1];
+    const lineParts: string[] = [];
+
+    // Captura operadores Tj, TJ, ' e "
+    const tokenRegex =
+      /\[([\s\S]*?)\]\s*TJ|\(((?:\\.|[^\\)])*)\)\s*(?:Tj|'|"|\s*T\*)|<([0-9A-Fa-f\s]+)>\s*Tj/g;
+    let tok: RegExpExecArray | null;
+
+    while ((tok = tokenRegex.exec(block)) !== null) {
+      if (tok[1] !== undefined) {
+        // Array TJ: combina literais () e hex <>
+        const arrayContent = tok[1];
+        const innerRegex = /\(((?:\\.|[^\\)])*)\)|<([0-9A-Fa-f\s]+)>|(-?\d+(?:\.\d+)?)/g;
+        let inner: RegExpExecArray | null;
+        let joined = "";
+        while ((inner = innerRegex.exec(arrayContent)) !== null) {
+          if (inner[1] !== undefined) {
+            joined += decodePdfLiteralString(inner[1]);
+          } else if (inner[2] !== undefined) {
+            joined += decodePdfHexString(inner[2]);
+          } else if (inner[3] !== undefined) {
+            const kerning = Number(inner[3]);
+            if (kerning <= -140) joined += " ";
+          }
+        }
+        if (joined) lineParts.push(joined);
+      } else if (tok[2] !== undefined) {
+        lineParts.push(decodePdfLiteralString(tok[2]));
+      } else if (tok[3] !== undefined) {
+        lineParts.push(decodePdfHexString(tok[3]));
+      }
+    }
+
+    if (lineParts.length > 0) {
+      chunks.push(lineParts.join(""));
+    }
+  }
+
+  return chunks.join("\n");
+}
+
+function extractTextFromPdfBuffer(buffer: Buffer): string {
+  const latin1 = buffer.toString("latin1");
+  const collected: string[] = [];
+
+  // Percorre todos os objetos `stream ... endstream`
+  const streamKeyword = "stream";
+  const endStreamKeyword = "endstream";
+  let cursor = 0;
+
+  while (cursor < latin1.length) {
+    const streamIdx = latin1.indexOf(streamKeyword, cursor);
+    if (streamIdx === -1) break;
+
+    const endIdx = latin1.indexOf(endStreamKeyword, streamIdx + streamKeyword.length);
+    if (endIdx === -1) break;
+
+    // Olha o dicionário imediatamente anterior ao stream para checar FlateDecode
+    const dictSlice = latin1.slice(Math.max(0, streamIdx - 320), streamIdx);
+    const isFlate = /\/Filter\s*(?:\[[^\]]*)?\/FlateDecode/.test(dictSlice);
+    const isImage = /\/Subtype\s*\/Image/.test(dictSlice);
+
+    if (!isImage) {
+      let dataStart = streamIdx + streamKeyword.length;
+      if (latin1[dataStart] === "\r" && latin1[dataStart + 1] === "\n") {
+        dataStart += 2;
+      } else if (latin1[dataStart] === "\n" || latin1[dataStart] === "\r") {
+        dataStart += 1;
+      }
+
+      const rawSlice = buffer.subarray(dataStart, endIdx);
+      let decodedStream = "";
+
+      if (isFlate) {
+        try {
+          decodedStream = inflateSync(rawSlice).toString("latin1");
+        } catch {
+          // Alguns PDFs têm bytes extras ao final do stream; tenta trim
+          try {
+            const trimmed = Buffer.from(
+              rawSlice.toString("latin1").trimEnd(),
+              "latin1"
+            );
+            decodedStream = inflateSync(trimmed).toString("latin1");
+          } catch {
+            decodedStream = "";
+          }
+        }
+      } else {
+        decodedStream = rawSlice.toString("latin1");
+      }
+
+      if (decodedStream.includes("BT") && decodedStream.includes("ET")) {
+        const extracted = extractTextOperators(decodedStream);
+        if (extracted.trim()) {
+          collected.push(extracted);
+        }
+      }
+    }
+
+    cursor = endIdx + endStreamKeyword.length;
+  }
+
+  return collected
+    .join("\n\n")
+    .replace(/\u0000/g, "")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+/**
+ * Em PDFs escaneados pelo celular/scanner, as páginas geralmente ficam embutidas
+ * como streams JPEG (SOI FF D8 FF ... EOI FF D9). Extrai até 2 páginas JPEG.
+ */
+function extractEmbeddedJpegsFromPdf(buffer: Buffer, maxImages = 2): string[] {
+  const images: string[] = [];
+  let offset = 0;
+
+  while (offset < buffer.length - 4 && images.length < maxImages) {
+    // Procura assinatura JPEG SOI (FF D8 FF)
+    const start = buffer.indexOf(Buffer.from([0xff, 0xd8, 0xff]), offset);
+    if (start === -1) break;
+
+    // Procura EOI (FF D9) correspondente
+    const end = buffer.indexOf(Buffer.from([0xff, 0xd9]), start + 3);
+    if (end === -1) break;
+
+    const jpegBytes = buffer.subarray(start, end + 2);
+    // Ignora miniaturas minúsculas (< 5 KB)
+    if (jpegBytes.length >= 5000 && jpegBytes.length <= 4 * 1024 * 1024) {
+      images.push(`data:image/jpeg;base64,${jpegBytes.toString("base64")}`);
+    }
+
+    offset = end + 2;
+  }
+
+  return images;
+}
+
+// ============================================================================
+// NORMALIZAÇÃO DA AVALIAÇÃO ENEM
+// ============================================================================
 
 function snapToEnemScore(raw: unknown): number {
   const num = typeof raw === "number" ? raw : Number(raw);
@@ -34,14 +255,12 @@ function snapToEnemScore(raw: unknown): number {
 
 function extractJsonObject(rawText: string): unknown {
   const trimmed = rawText.trim();
-  // Remove cercas markdown ```json ... ```
   const fencedMatch = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
   const candidate = fencedMatch ? fencedMatch[1].trim() : trimmed;
 
   try {
     return JSON.parse(candidate);
   } catch {
-    // Fallback: extrai do primeiro '{' ao último '}'
     const firstBrace = candidate.indexOf("{");
     const lastBrace = candidate.lastIndexOf("}");
     if (firstBrace !== -1 && lastBrace > firstBrace) {
@@ -62,11 +281,14 @@ interface RawAiEvaluation {
   improvements?: string[];
   interventionElements?: Partial<InterventionElements>;
   zeroReason?: string | null;
+  transcribedText?: string | null;
 }
 
 function normalizeEvaluation(
   parsed: RawAiEvaluation,
-  modelUsed: string
+  modelUsed: string,
+  fallbackTranscribedText?: string | null,
+  sourceFileName?: string | null
 ): EssayEvaluation {
   const zeroReason =
     typeof parsed.zeroReason === "string" && parsed.zeroReason.trim().length > 0
@@ -123,6 +345,12 @@ function normalizeEvaluation(
       ? parsed.summary.trim()
       : "Sua redação foi analisada segundo a Matriz de Referência do ENEM nas 5 competências oficiais.";
 
+  const transcribedText =
+    typeof parsed.transcribedText === "string" &&
+    parsed.transcribedText.trim().length > 0
+      ? parsed.transcribedText.trim()
+      : fallbackTranscribedText ?? null;
+
   return {
     totalScore,
     competencies,
@@ -133,6 +361,8 @@ function normalizeEvaluation(
     zeroReason,
     evaluatedAt: new Date().toISOString(),
     modelUsed,
+    transcribedText,
+    sourceFileName: sourceFileName ?? null,
   };
 }
 
@@ -153,8 +383,6 @@ function resolveAiConfig(): {
     };
   }
 
-  // Se houver API key configurada para free.ai / freeai.com, usa api.free.ai;
-  // caso contrário, usa o endpoint gratuito sem chave (api.apiaifree.com).
   if (apiKey) {
     return {
       url: "https://api.free.ai/v1/chat/completions",
@@ -179,12 +407,17 @@ Avalie rigorosa e pedagogicamente o texto dissertativo-argumentativo enviado pel
 - Competência 4 (0, 40, 80, 120, 160 ou 200): Conhecimento dos mecanismos linguísticos de coesão (operadores argumentativos interparágrafos e intraparágrafos, referenciação, ausência de repetições excessivas).
 - Competência 5 (0, 40, 80, 120, 160 ou 200): Proposta de intervenção para o problema abordado, respeitando os direitos humanos. Avalie explicitamente os 5 elementos válidos (40 pts cada): Agente, Ação, Meio/Modo, Finalidade/Efeito e Detalhamento.
 
+Se o estudante enviar uma IMAGEM da redação (manuscrita ou digitalizada):
+- Primeiro leia e transcreva fielmente todo o texto da redação da imagem no campo "transcribedText".
+- Depois avalie o texto transcrito rigorosamente nas 5 competências acima.
+
 Regras de nota zero:
 - Só defina "zeroReason" (texto curto explicando o motivo) se houver fuga total ao tema, texto não dissertativo-argumentativo, cópia integral ou texto extremamente insuficiente (menos de 7 linhas / menos de ~50 palavras). Caso contrário, use "zeroReason": null.
 
 RETORNE APENAS UM OBJETO JSON VÁLIDO (sem texto fora do JSON) seguindo exatamente este formato:
 {
   "zeroReason": null,
+  "transcribedText": null,
   "summary": "Resumo claro e construtivo de 2 a 3 frases sobre o desempenho geral da redação.",
   "competencies": [
     { "number": 1, "score": 160, "feedback": "Análise objetiva com exemplos do texto." },
@@ -204,24 +437,47 @@ RETORNE APENAS UM OBJETO JSON VÁLIDO (sem texto fora do JSON) seguindo exatamen
   "improvements": ["Sugestão prática 1", "Sugestão prática 2", "Sugestão prática 3"]
 }`;
 
+type ChatMessageContent =
+  | string
+  | Array<
+      | { type: "text"; text: string }
+      | { type: "image_url"; image_url: { url: string } }
+    >;
+
 export async function POST(request: NextRequest) {
-  let body: { theme?: string; title?: string; text?: string };
+  let theme = "";
+  let title = "";
+  let text = "";
+  let uploadedFile: File | null = null;
+
+  const contentType = request.headers.get("content-type") ?? "";
+
   try {
-    body = (await request.json()) as {
-      theme?: string;
-      title?: string;
-      text?: string;
-    };
+    if (contentType.includes("multipart/form-data")) {
+      const formData = await request.formData();
+      theme = String(formData.get("theme") ?? "").trim();
+      title = String(formData.get("title") ?? "").trim();
+      text = String(formData.get("text") ?? "").trim();
+      const rawFile = formData.get("file");
+      if (rawFile instanceof File && rawFile.size > 0) {
+        uploadedFile = rawFile;
+      }
+    } else {
+      const body = (await request.json()) as {
+        theme?: string;
+        title?: string;
+        text?: string;
+      };
+      theme = body.theme?.trim() ?? "";
+      title = body.title?.trim() ?? "";
+      text = body.text?.trim() ?? "";
+    }
   } catch {
     return Response.json(
       { error: "Corpo da requisição inválido." },
       { status: 400 }
     );
   }
-
-  const theme = body.theme?.trim();
-  const title = body.title?.trim() ?? "";
-  const text = body.text?.trim() ?? "";
 
   if (!theme) {
     return Response.json(
@@ -230,37 +486,144 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const wordCount = text.split(/\s+/).filter(Boolean).length;
-  if (wordCount < 35) {
-    return Response.json(
-      {
-        error:
-          "Escreva pelo menos 35 palavras (cerca de 7 linhas) para que a IA possa avaliar sua redação nos critérios do ENEM.",
-      },
-      { status: 400 }
-    );
+  let imageDataUrls: string[] = [];
+  let extractedTextFromFile: string | null = null;
+  let sourceFileName: string | null = null;
+
+  if (uploadedFile) {
+    sourceFileName = uploadedFile.name;
+
+    if (uploadedFile.size > MAX_FILE_SIZE_BYTES) {
+      return Response.json(
+        { error: "O arquivo anexado ultrapassa o limite máximo de 8 MB." },
+        { status: 400 }
+      );
+    }
+
+    const mime = uploadedFile.type.toLowerCase();
+    const isPdf =
+      mime === "application/pdf" ||
+      uploadedFile.name.toLowerCase().endsWith(".pdf");
+    const isImage =
+      ALLOWED_IMAGE_TYPES.has(mime) ||
+      /\.(png|jpe?g|webp)$/i.test(uploadedFile.name);
+
+    if (!isPdf && !isImage) {
+      return Response.json(
+        {
+          error:
+            "Formato não suportado. Envie um arquivo PDF ou imagem (PNG, JPG ou WEBP).",
+        },
+        { status: 400 }
+      );
+    }
+
+    const arrayBuffer = await uploadedFile.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
+
+    if (isImage) {
+      const resolvedMime = ALLOWED_IMAGE_TYPES.has(mime)
+        ? mime
+        : uploadedFile.name.toLowerCase().endsWith(".png")
+          ? "image/png"
+          : uploadedFile.name.toLowerCase().endsWith(".webp")
+            ? "image/webp"
+            : "image/jpeg";
+      imageDataUrls = [
+        `data:${resolvedMime};base64,${buffer.toString("base64")}`,
+      ];
+    } else {
+      // PDF: 1) tenta extrair texto selecionável; 2) fallback para JPEGs embutidos (PDF escaneado)
+      const pdfText = extractTextFromPdfBuffer(buffer);
+      const pdfWords = pdfText.split(/\s+/).filter(Boolean).length;
+
+      if (pdfWords >= 35) {
+        extractedTextFromFile = pdfText.slice(0, 8000);
+      } else {
+        const embeddedJpegs = extractEmbeddedJpegsFromPdf(buffer, 2);
+        if (embeddedJpegs.length > 0) {
+          imageDataUrls = embeddedJpegs;
+        } else {
+          return Response.json(
+            {
+              error:
+                "Não foi possível extrair texto selecionável ou imagem legível deste PDF. Envie um PDF com texto selecionável ou anexe uma foto/print (PNG ou JPG) da redação.",
+            },
+            { status: 422 }
+          );
+        }
+      }
+    }
   }
 
-  if (text.length > 8000) {
-    return Response.json(
-      {
-        error:
-          "Texto muito longo para o limite de 30 linhas do ENEM (máximo de 8.000 caracteres).",
-      },
-      { status: 400 }
-    );
+  const finalText = extractedTextFromFile
+    ? text
+      ? `${text}\n\n${extractedTextFromFile}`
+      : extractedTextFromFile
+    : text;
+
+  const wordCount = finalText.split(/\s+/).filter(Boolean).length;
+
+  if (imageDataUrls.length === 0) {
+    if (wordCount < 35) {
+      return Response.json(
+        {
+          error:
+            "Escreva pelo menos 35 palavras (cerca de 7 linhas) ou anexe uma imagem/PDF legível da redação.",
+        },
+        { status: 400 }
+      );
+    }
+
+    if (finalText.length > 8000) {
+      return Response.json(
+        {
+          error:
+            "Texto muito longo para o limite de 30 linhas do ENEM (máximo de 8.000 caracteres).",
+        },
+        { status: 400 }
+      );
+    }
   }
 
   const { url, model, apiKey } = resolveAiConfig();
 
-  const userPrompt = [
-    `TEMA DA PROPOSTA: ${theme}`,
-    title ? `TÍTULO DO ESTUDANTE: ${title}` : "TÍTULO DO ESTUDANTE: (sem título — opcional no ENEM)",
-    `CONTAGEM APROXIMADA: ${wordCount} palavras`,
-    "",
-    "TEXTO DA REDAÇÃO:",
-    text,
-  ].join("\n");
+  let userContent: ChatMessageContent;
+
+  if (imageDataUrls.length > 0) {
+    const promptLines = [
+      `TEMA DA PROPOSTA: ${theme}`,
+      title
+        ? `TÍTULO DO ESTUDANTE: ${title}`
+        : "TÍTULO DO ESTUDANTE: (identifique na imagem, se houver — título é opcional no ENEM)",
+      "INSTRUÇÃO: Leia cuidadosamente a redação nas imagens anexadas, transcreva integralmente o texto no campo 'transcribedText' e avalie-o rigorosamente nas 5 competências do ENEM.",
+    ];
+    if (finalText) {
+      promptLines.push("", "OBSERVAÇÃO / TEXTO COMPLEMENTAR DO ESTUDANTE:", finalText);
+    }
+
+    userContent = [
+      { type: "text", text: promptLines.join("\n") },
+      ...imageDataUrls.map((dataUrl) => ({
+        type: "image_url" as const,
+        image_url: { url: dataUrl },
+      })),
+    ];
+  } else {
+    userContent = [
+      `TEMA DA PROPOSTA: ${theme}`,
+      title
+        ? `TÍTULO DO ESTUDANTE: ${title}`
+        : "TÍTULO DO ESTUDANTE: (sem título — opcional no ENEM)",
+      `CONTAGEM APROXIMADA: ${wordCount} palavras`,
+      sourceFileName ? `ORIGEM DO TEXTO: Arquivo anexado (${sourceFileName})` : "",
+      "",
+      "TEXTO DA REDAÇÃO:",
+      finalText,
+    ]
+      .filter((line) => line !== "")
+      .join("\n");
+  }
 
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
@@ -271,7 +634,7 @@ export async function POST(request: NextRequest) {
   }
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 45000);
+  const timeout = setTimeout(() => controller.abort(), 60000);
 
   try {
     const response = await fetch(url, {
@@ -281,11 +644,11 @@ export async function POST(request: NextRequest) {
       body: JSON.stringify({
         model,
         temperature: 0.3,
-        max_tokens: 2048,
+        max_tokens: 2600,
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
-          { role: "user", content: userPrompt },
+          { role: "user", content: userContent },
         ],
       }),
     });
@@ -297,7 +660,9 @@ export async function POST(request: NextRequest) {
           ? "Verifique se a variável FREEAI_API_KEY está configurada corretamente em .env.local."
           : response.status === 429
             ? "Limite temporário de requisições da API atingido. Aguarde alguns segundos e tente novamente."
-            : `A API de IA retornou status ${response.status}.`;
+            : imageDataUrls.length > 0 && response.status === 400
+              ? "O modelo configurado na API de IA não aceitou o formato de imagem. Tente configurar um modelo multimodal em FREEAI_MODEL ou enviar um PDF com texto selecionável."
+              : `A API de IA retornou status ${response.status}.`;
       return Response.json(
         {
           error: statusHint,
@@ -323,7 +688,12 @@ export async function POST(request: NextRequest) {
     }
 
     const parsed = extractJsonObject(content) as RawAiEvaluation;
-    const evaluation = normalizeEvaluation(parsed, data.model ?? model);
+    const evaluation = normalizeEvaluation(
+      parsed,
+      data.model ?? model,
+      extractedTextFromFile,
+      sourceFileName
+    );
 
     return Response.json({ evaluation });
   } catch (err: unknown) {

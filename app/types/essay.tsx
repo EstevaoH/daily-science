@@ -51,6 +51,8 @@ export interface EssayEvaluation {
   zeroReason: string | null;
   evaluatedAt: string;
   modelUsed?: string;
+  transcribedText?: string | null;
+  sourceFileName?: string | null;
 }
 
 export interface SavedEssayState {
