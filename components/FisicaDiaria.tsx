@@ -1025,20 +1025,26 @@ function StatsOverview({
             De 1ª
           </div>
         </div>
-        <div className="rounded-xl bg-zinc-950/70 border border-zinc-800/80 p-3 text-center">
+        <div
+          title="Questões acertadas em sequência sem esgotar tentativas"
+          className="rounded-xl bg-zinc-950/70 border border-zinc-800/80 p-3 text-center"
+        >
           <div className="text-xl sm:text-2xl font-bold font-mono text-amber-400 flex items-center justify-center gap-1">
-            {/* {stats.currentStreak} */}
+            {stats.currentStreak}
           </div>
           <div className="text-[11px] leading-tight text-zinc-400 mt-1">
-            Sequência
+            Acertos seg.
           </div>
         </div>
-        <div className="rounded-xl bg-zinc-950/70 border border-zinc-800/80 p-3 text-center">
+        <div
+          title="Maior sequência histórica de acertos consecutivos"
+          className="rounded-xl bg-zinc-950/70 border border-zinc-800/80 p-3 text-center"
+        >
           <div className="text-xl sm:text-2xl font-bold font-mono text-zinc-100">
             {stats.maxStreak}
           </div>
           <div className="text-[11px] leading-tight text-zinc-400 mt-1">
-            Recorde
+            Melhor série
           </div>
         </div>
       </div>
@@ -1649,7 +1655,7 @@ export default function FisicaDiaria({ devMode = false }: { devMode?: boolean })
          ==================================================================== */}
       <header className="sticky top-0 z-30 border-b border-zinc-800/80 bg-[#09090b]">
         <div className="max-w-2xl mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-1.5 w-24">
+          <div className="flex items-center gap-1.5 w-24 sm:w-36">
             <button
               type="button"
               onClick={() => setActiveModal("help")}
@@ -1685,22 +1691,42 @@ export default function FisicaDiaria({ devMode = false }: { devMode?: boolean })
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 w-24">
-            {/* {persisted.stats.currentStreak > 0 && (
-              <div
-                title="Sequência global atual"
-                className="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-300 text-xs font-mono font-semibold"
-              >
-                <Flame className="h-3.5 w-3.5 text-amber-400" />
-                {persisted.stats.currentStreak}
+          <div className="flex items-center justify-end gap-2 w-24 sm:w-36">
+            {dayMetrics.currentDayStreak > 0 && (
+              <div className="relative group/streak hidden sm:block">
+                <button
+                  type="button"
+                  onClick={() => setActiveModal("stats")}
+                  aria-label={`Ofensiva diária: ${dayMetrics.currentDayStreak} ${
+                    dayMetrics.currentDayStreak === 1 ? "dia seguido" : "dias seguidos"
+                  }`}
+                  className="inline-flex items-center gap-1.5 px-2.5 h-9 rounded-lg bg-amber-500/10 hover:bg-amber-500/18 border border-amber-500/25 hover:border-amber-500/45 text-amber-300 text-xs font-mono font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <Flame className="h-3.5 w-3.5 text-amber-400 shrink-0" />
+                  <span>
+                    {dayMetrics.currentDayStreak}{" "}
+                    {dayMetrics.currentDayStreak === 1 ? "dia" : "dias"}
+                  </span>
+                </button>
+                <div className="pointer-events-none opacity-0 group-hover/streak:opacity-100 transition-opacity absolute right-0 top-full mt-2 w-52 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-[11px] leading-snug text-zinc-300 shadow-xl z-40">
+                  <strong className="text-amber-300 block mb-0.5">
+                    Ofensiva diária
+                  </strong>
+                  Você respondeu o ENEM Diário por{" "}
+                  <span className="font-mono text-zinc-100">
+                    {dayMetrics.currentDayStreak}{" "}
+                    {dayMetrics.currentDayStreak === 1 ? "dia seguido" : "dias seguidos"}
+                  </span>
+                  . Clique para ver o histórico.
+                </div>
               </div>
-            )} */}
+            )}
             <button
               type="button"
               onClick={() => setActiveModal("stats")}
               aria-label="Estatísticas"
-              title="Estatísticas"
-              className="inline-flex items-center justify-center h-9 w-9 rounded-lg border border-zinc-800 bg-zinc-900/80 text-zinc-300 hover:text-white hover:border-zinc-700 hover:bg-zinc-800 transition-colors cursor-pointer"
+              title="Estatísticas e Track de Dias"
+              className="inline-flex items-center justify-center h-9 w-9 rounded-lg border border-zinc-800 bg-zinc-900/80 text-zinc-300 hover:text-white hover:border-zinc-700 hover:bg-zinc-800 transition-colors cursor-pointer shrink-0"
             >
               <BarChart3 className="h-4.5 w-4.5" />
             </button>
