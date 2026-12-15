@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -17,7 +18,6 @@ import {
   Copy,
   Flame,
   Globe2,
-  GraduationCap,
   HelpCircle,
   Loader2,
   PenLine,
@@ -1663,9 +1663,14 @@ export default function FisicaDiaria({ devMode = false }: { devMode?: boolean })
 
           <div className="flex flex-col items-center">
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center justify-center h-7 w-7 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
-                <GraduationCap className="h-4 w-4" />
-              </span>
+              <Image
+                src="/logo.png"
+                alt="Logo ENEM Diário"
+                width={32}
+                height={32}
+                priority
+                className="h-8 w-8 rounded-lg object-cover shrink-0"
+              />
               <h1 className="font-heading font-bold tracking-[0.12em] text-base sm:text-lg text-zinc-50 uppercase">
                 ENEM DIÁRIO
               </h1>
@@ -1782,17 +1787,15 @@ export default function FisicaDiaria({ devMode = false }: { devMode?: boolean })
                   ? `Redação ENEM — Avaliada (${currentEssayState.evaluation.totalScore}/1000)`
                   : "Redação ENEM — Escreva e receba correção por IA nas 5 competências"
               }
-              className={`col-span-2 sm:col-span-1 relative flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border text-left transition-all cursor-pointer ${
-                isEssayTab
-                  ? "bg-emerald-500/14 border-emerald-500/45 text-emerald-200 shadow-[0_0_20px_-8px_rgba(34,197,94,0.45)]"
-                  : "bg-zinc-900/60 border-zinc-800/80 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700 hover:bg-zinc-900"
-              }`}
+              className={`col-span-2 sm:col-span-1 relative flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border text-left transition-all cursor-pointer ${isEssayTab
+                ? "bg-emerald-500/14 border-emerald-500/45 text-emerald-200 shadow-[0_0_20px_-8px_rgba(34,197,94,0.45)]"
+                : "bg-zinc-900/60 border-zinc-800/80 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700 hover:bg-zinc-900"
+                }`}
             >
               <span className="flex items-center gap-1.5 min-w-0">
                 <PenLine
-                  className={`h-4 w-4 shrink-0 ${
-                    isEssayTab ? "text-emerald-400" : "text-zinc-500"
-                  }`}
+                  className={`h-4 w-4 shrink-0 ${isEssayTab ? "text-emerald-400" : "text-zinc-500"
+                    }`}
                 />
                 <span className="text-xs font-semibold truncate">Redação</span>
               </span>
@@ -1807,9 +1810,8 @@ export default function FisicaDiaria({ devMode = false }: { devMode?: boolean })
               ) : (
                 <span
                   aria-label="Pendente"
-                  className={`h-2 w-2 rounded-full shrink-0 ${
-                    isEssayTab ? "bg-emerald-400" : "bg-zinc-700"
-                  }`}
+                  className={`h-2 w-2 rounded-full shrink-0 ${isEssayTab ? "bg-emerald-400" : "bg-zinc-700"
+                    }`}
                 />
               )}
             </button>
@@ -1874,326 +1876,326 @@ export default function FisicaDiaria({ devMode = false }: { devMode?: boolean })
             onEvaluated={handleEssayEvaluated}
           />
         ) : (
-        <article className="rounded-2xl border border-zinc-800/90 bg-zinc-900/65 shadow-2xl shadow-black/50 p-5 sm:p-7">
-          {isLoadingQuestion ? (
-            <div className="py-10 flex flex-col items-center justify-center gap-3 text-center">
-              <div className="h-10 w-10 rounded-xl bg-emerald-500/12 border border-emerald-500/25 text-emerald-400 flex items-center justify-center">
-                <Loader2 className="h-5 w-5 animate-spin" />
+          <article className="rounded-2xl border border-zinc-800/90 bg-zinc-900/65 shadow-2xl shadow-black/50 p-5 sm:p-7">
+            {isLoadingQuestion ? (
+              <div className="py-10 flex flex-col items-center justify-center gap-3 text-center">
+                <div className="h-10 w-10 rounded-xl bg-emerald-500/12 border border-emerald-500/25 text-emerald-400 flex items-center justify-center">
+                  <Loader2 className="h-5 w-5 animate-spin" />
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-zinc-200">
+                    Carregando questão oficial do ENEM...
+                  </p>
+                  <p className="text-xs text-zinc-500 mt-0.5 font-mono">
+                    api.enem.dev • {areaMeta.label}
+                  </p>
+                </div>
               </div>
-              <div>
-                <p className="text-sm font-medium text-zinc-200">
-                  Carregando questão oficial do ENEM...
-                </p>
-                <p className="text-xs text-zinc-500 mt-0.5 font-mono">
-                  api.enem.dev • {areaMeta.label}
-                </p>
-              </div>
-            </div>
-          ) : (
-            <>
-              <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${areaMeta.badge}`}
-                  >
-                    <span className={`h-1.5 w-1.5 rounded-full ${areaMeta.dot}`} />
-                    {question.discipline}
-                  </span>
-                  {question.source?.isFromApi ? (
-                    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-mono border bg-emerald-500/10 text-emerald-300 border-emerald-500/25">
-                      ENEM Oficial
+            ) : (
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${areaMeta.badge}`}
+                    >
+                      <span className={`h-1.5 w-1.5 rounded-full ${areaMeta.dot}`} />
+                      {question.discipline}
                     </span>
-                  ) : (
-                    <>
-                      <span
-                        className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border ${difficultyStyle}`}
-                      >
-                        {question.difficulty}
+                    {question.source?.isFromApi ? (
+                      <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-mono border bg-emerald-500/10 text-emerald-300 border-emerald-500/25">
+                        ENEM Oficial
                       </span>
-                      {activeBatch?.source === "fallback" && (
-                        <button
-                          type="button"
-                          onClick={handleRollNewApiQuestions}
-                          title="API indisponível no momento — clique para tentar novamente"
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-mono border border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 transition-colors cursor-pointer"
+                    ) : (
+                      <>
+                        <span
+                          className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border ${difficultyStyle}`}
                         >
-                          <WifiOff className="h-3 w-3" />
-                          Offline
-                          <RefreshCw className="h-2.5 w-2.5 ml-0.5" />
+                          {question.difficulty}
+                        </span>
+                        {activeBatch?.source === "fallback" && (
+                          <button
+                            type="button"
+                            onClick={handleRollNewApiQuestions}
+                            title="API indisponível no momento — clique para tentar novamente"
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-mono border border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 transition-colors cursor-pointer"
+                          >
+                            <WifiOff className="h-3 w-3" />
+                            Offline
+                            <RefreshCw className="h-2.5 w-2.5 ml-0.5" />
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </div>
+
+                  <div
+                    className="flex items-center gap-1.5"
+                    aria-label={`Tentativas: ${attemptCount} de ${MAX_ATTEMPTS}`}
+                  >
+                    <span className="text-[11px] font-mono text-zinc-500 mr-1 hidden sm:inline">
+                      {isSolved
+                        ? `${attemptCount}/${MAX_ATTEMPTS}`
+                        : isFailed
+                          ? `X/${MAX_ATTEMPTS}`
+                          : `TENTATIVA ${Math.min(attemptCount + 1, MAX_ATTEMPTS)}/${MAX_ATTEMPTS}`}
+                    </span>
+                    {[0, 1, 2, 3].map((slotIndex) => {
+                      const isUsed = slotIndex < attempts.length;
+                      const isCorrectSlot =
+                        isSolved && slotIndex === attempts.length - 1;
+                      const isCurrentSlot = !isFinished && slotIndex === attempts.length;
+
+                      return (
+                        <span
+                          key={slotIndex}
+                          className={`h-3.5 w-3.5 rounded-lg border transition-all duration-300 ${isCorrectSlot
+                            ? "bg-[#22c55e] border-[#22c55e] shadow-[0_0_8px_rgba(34,197,94,0.5)]"
+                            : isUsed
+                              ? "bg-[#ef4444] border-[#ef4444]/80"
+                              : isCurrentSlot
+                                ? "bg-zinc-800 border-zinc-500"
+                                : "bg-zinc-900 border-zinc-800"
+                            }`}
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Enunciado + Imagens Oficiais + Comando */}
+                <div className="mb-6 space-y-4">
+                  <StatementBlocks text={question.statement} />
+
+                  {question.images && question.images.length > 0 && (
+                    <div className="space-y-3">
+                      {question.images.map((imgUrl, idx) => (
+                        <button
+                          key={imgUrl}
+                          type="button"
+                          onClick={() =>
+                            setLightboxImage({
+                              src: imgUrl,
+                              alt: `Imagem ${idx + 1} da ${question.discipline}`,
+                              caption: `${question.discipline} — Imagem ${idx + 1}`,
+                            })
+                          }
+                          title="Clique para ampliar a imagem"
+                          className="group/img relative w-full rounded-xl bg-zinc-100 border border-zinc-700/60 hover:border-emerald-500/70 p-3 flex items-center justify-center overflow-hidden cursor-zoom-in transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/70"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={imgUrl}
+                            alt={`Imagem ${idx + 1} da ${question.discipline}`}
+                            loading="lazy"
+                            className="max-h-96 w-auto object-contain rounded"
+                          />
+                          <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-zinc-950/85 border border-zinc-700 text-zinc-100 text-[11px] font-medium opacity-85 group-hover/img:opacity-100 transition-opacity">
+                            <ZoomIn className="h-3.5 w-3.5 text-emerald-400" />
+                            Ampliar
+                          </span>
                         </button>
-                      )}
-                    </>
+                      ))}
+                    </div>
+                  )}
+
+                  {question.command && (
+                    <p className="text-[0.98rem] sm:text-[1.05rem] leading-relaxed font-medium text-zinc-50 pt-1">
+                      <MathText text={question.command} />
+                    </p>
                   )}
                 </div>
 
-                <div
-                  className="flex items-center gap-1.5"
-                  aria-label={`Tentativas: ${attemptCount} de ${MAX_ATTEMPTS}`}
-                >
-                  <span className="text-[11px] font-mono text-zinc-500 mr-1 hidden sm:inline">
-                    {isSolved
-                      ? `${attemptCount}/${MAX_ATTEMPTS}`
-                      : isFailed
-                        ? `X/${MAX_ATTEMPTS}`
-                        : `TENTATIVA ${Math.min(attemptCount + 1, MAX_ATTEMPTS)}/${MAX_ATTEMPTS}`}
-                  </span>
-                  {[0, 1, 2, 3].map((slotIndex) => {
-                    const isUsed = slotIndex < attempts.length;
-                    const isCorrectSlot =
-                      isSolved && slotIndex === attempts.length - 1;
-                    const isCurrentSlot = !isFinished && slotIndex === attempts.length;
+                {/* Alternativas A–E */}
+                <div className="space-y-2.5" role="radiogroup" aria-label="Alternativas">
+                  {question.options.map((option) => {
+                    const isTried = attempts.includes(option.letter);
+                    const isWrongSelected = isTried && !option.isCorrect;
+                    const isCorrectSelected = isTried && option.isCorrect;
+                    const isRevealedCorrect = isFailed && option.isCorrect;
+                    const isCorrectVisible = isCorrectSelected || isRevealedCorrect;
+                    const isLockedUntouched =
+                      isFinished && !isTried && !isRevealedCorrect;
+                    const isShaking = shakingLetter === option.letter;
+                    const isPulsing = pulsingLetter === option.letter;
+
+                    let containerClass =
+                      "border-zinc-800 bg-zinc-950/60 hover:bg-zinc-800/75 hover:border-zinc-600 text-zinc-100 cursor-pointer";
+                    let badgeClass =
+                      "bg-zinc-900 border-zinc-700 text-zinc-300 group-hover:border-zinc-500 group-hover:text-white";
+
+                    if (isCorrectVisible) {
+                      containerClass =
+                        "border-[#22c55e] bg-[#22c55e]/14 text-zinc-50 cursor-default shadow-[0_0_24px_-6px_rgba(34,197,94,0.35)]";
+                      badgeClass =
+                        "bg-[#22c55e] border-[#22c55e] text-zinc-950 font-bold";
+                    } else if (isWrongSelected) {
+                      containerClass =
+                        "border-[#ef4444]/70 bg-[#3f3f46]/45 text-zinc-300 cursor-not-allowed";
+                      badgeClass =
+                        "bg-[#ef4444]/20 border-[#ef4444]/60 text-[#ef4444]";
+                    } else if (isLockedUntouched) {
+                      containerClass =
+                        "border-zinc-800/60 bg-zinc-950/35 text-zinc-500 opacity-45 cursor-not-allowed";
+                      badgeClass = "bg-zinc-900/60 border-zinc-800 text-zinc-600";
+                    }
 
                     return (
-                      <span
-                        key={slotIndex}
-                        className={`h-3.5 w-3.5 rounded-lg border transition-all duration-300 ${isCorrectSlot
-                          ? "bg-[#22c55e] border-[#22c55e] shadow-[0_0_8px_rgba(34,197,94,0.5)]"
-                          : isUsed
-                            ? "bg-[#ef4444] border-[#ef4444]/80"
-                            : isCurrentSlot
-                              ? "bg-zinc-800 border-zinc-500"
-                              : "bg-zinc-900 border-zinc-800"
-                          }`}
-                      />
+                      <div
+                        key={option.letter}
+                        className={`group rounded-xl border transition-all duration-200 ${containerClass} ${isShaking ? "animate-fd-shake" : ""
+                          } ${isPulsing ? "animate-fd-success-pulse" : ""}`}
+                      >
+                        <button
+                          type="button"
+                          disabled={isTried || isFinished}
+                          onClick={() => handleSelectOption(option)}
+                          className="w-full text-left px-3.5 py-3.5 sm:px-4 sm:py-4 flex items-start gap-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/70 rounded-xl disabled:cursor-inherit"
+                        >
+                          <span
+                            className={`shrink-0 mt-0.5 h-7 w-7 rounded-lg border font-mono text-xs font-semibold flex items-center justify-center transition-colors ${badgeClass}`}
+                          >
+                            {isCorrectVisible ? (
+                              <Check className="h-4 w-4 stroke-[2.75]" />
+                            ) : isWrongSelected ? (
+                              <X className="h-4 w-4 stroke-[2.5]" />
+                            ) : (
+                              option.letter
+                            )}
+                          </span>
+                          <div className="flex-1 space-y-2 min-w-0">
+                            {option.text && (
+                              <span
+                                className={`block text-sm sm:text-[0.95rem] leading-relaxed ${isWrongSelected
+                                  ? "line-through decoration-[#ef4444]/55 text-zinc-400"
+                                  : ""
+                                  }`}
+                              >
+                                <MathText text={option.text} />
+                              </span>
+                            )}
+                          </div>
+                        </button>
+
+                        {option.image && (
+                          <div className="px-3.5 pb-3.5 pl-14 sm:px-4 sm:pb-4 sm:pl-[3.625rem]">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setLightboxImage({
+                                  src: option.image as string,
+                                  alt: `Alternativa ${option.letter} — ${question.discipline}`,
+                                  caption: `${question.discipline} — Alternativa ${option.letter}`,
+                                })
+                              }
+                              title={`Ampliar imagem da alternativa ${option.letter}`}
+                              className="group/optimg relative rounded-lg bg-zinc-100 p-2 inline-flex border border-zinc-700/60 hover:border-emerald-500/70 cursor-zoom-in transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/70"
+                            >
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={option.image}
+                                alt={`Alternativa ${option.letter}`}
+                                loading="lazy"
+                                className="max-h-36 w-auto object-contain rounded"
+                              />
+                              <span className="absolute top-1.5 right-1.5 h-6 w-6 rounded-md bg-zinc-950/85 border border-zinc-700 text-emerald-400 flex items-center justify-center opacity-85 group-hover/optimg:opacity-100 transition-opacity">
+                                <ZoomIn className="h-3.5 w-3.5" />
+                              </span>
+                            </button>
+                          </div>
+                        )}
+
+                        {(isTried || isRevealedCorrect) && (
+                          <div
+                            className={`animate-fd-reveal mx-3.5 mb-3.5 sm:mx-4 sm:mb-4 px-3 py-2.5 rounded-lg border text-xs sm:text-[13px] leading-relaxed flex items-start gap-2.5 ${isCorrectVisible
+                              ? "bg-[#22c55e]/12 border-[#22c55e]/35 text-emerald-100"
+                              : "bg-[#ef4444]/10 border-[#ef4444]/30 text-zinc-200"
+                              }`}
+                          >
+                            {isCorrectVisible ? (
+                              <CheckCircle2 className="h-4 w-4 text-[#22c55e] shrink-0 mt-0.5" />
+                            ) : (
+                              <XCircle className="h-4 w-4 text-[#ef4444] shrink-0 mt-0.5" />
+                            )}
+                            <div>
+                              <span
+                                className={`font-semibold mr-1.5 ${isCorrectVisible
+                                  ? "text-[#22c55e]"
+                                  : "text-red-400"
+                                  }`}
+                              >
+                                {isRevealedCorrect
+                                  ? `Resposta correta (${option.letter}):`
+                                  : isCorrectSelected
+                                    ? "Resposta correta:"
+                                    : `Por que ${option.letter} não está correta:`}
+                              </span>
+                              <MathText text={option.feedback} />
+                            </div>
+                          </div>
+                        )}
+                      </div>
                     );
                   })}
                 </div>
-              </div>
 
-              {/* Enunciado + Imagens Oficiais + Comando */}
-              <div className="mb-6 space-y-4">
-                <StatementBlocks text={question.statement} />
-
-                {question.images && question.images.length > 0 && (
-                  <div className="space-y-3">
-                    {question.images.map((imgUrl, idx) => (
-                      <button
-                        key={imgUrl}
-                        type="button"
-                        onClick={() =>
-                          setLightboxImage({
-                            src: imgUrl,
-                            alt: `Imagem ${idx + 1} da ${question.discipline}`,
-                            caption: `${question.discipline} — Imagem ${idx + 1}`,
-                          })
-                        }
-                        title="Clique para ampliar a imagem"
-                        className="group/img relative w-full rounded-xl bg-zinc-100 border border-zinc-700/60 hover:border-emerald-500/70 p-3 flex items-center justify-center overflow-hidden cursor-zoom-in transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/70"
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={imgUrl}
-                          alt={`Imagem ${idx + 1} da ${question.discipline}`}
-                          loading="lazy"
-                          className="max-h-96 w-auto object-contain rounded"
-                        />
-                        <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-zinc-950/85 border border-zinc-700 text-zinc-100 text-[11px] font-medium opacity-85 group-hover/img:opacity-100 transition-opacity">
-                          <ZoomIn className="h-3.5 w-3.5 text-emerald-400" />
-                          Ampliar
-                        </span>
-                      </button>
-                    ))}
+                {/* Rodapé do Card */}
+                {!isFinished ? (
+                  <div className="mt-5 pt-4 border-t border-zinc-800/70 flex items-center justify-between text-xs text-zinc-500">
+                    <span>
+                      {attemptCount === 0
+                        ? `Você tem ${MAX_ATTEMPTS} tentativas — acertar de 1ª garante pontuação máxima.`
+                        : `Restam ${MAX_ATTEMPTS - attemptCount} ${MAX_ATTEMPTS - attemptCount === 1
+                          ? "tentativa"
+                          : "tentativas"
+                        }. Releia com atenção e tente novamente.`}
+                    </span>
+                    <span className="hidden sm:inline font-mono text-[11px] text-zinc-600">
+                      Teclas A–E
+                    </span>
                   </div>
-                )}
-
-                {question.command && (
-                  <p className="text-[0.98rem] sm:text-[1.05rem] leading-relaxed font-medium text-zinc-50 pt-1">
-                    <MathText text={question.command} />
-                  </p>
-                )}
-              </div>
-
-              {/* Alternativas A–E */}
-              <div className="space-y-2.5" role="radiogroup" aria-label="Alternativas">
-                {question.options.map((option) => {
-                  const isTried = attempts.includes(option.letter);
-                  const isWrongSelected = isTried && !option.isCorrect;
-                  const isCorrectSelected = isTried && option.isCorrect;
-                  const isRevealedCorrect = isFailed && option.isCorrect;
-                  const isCorrectVisible = isCorrectSelected || isRevealedCorrect;
-                  const isLockedUntouched =
-                    isFinished && !isTried && !isRevealedCorrect;
-                  const isShaking = shakingLetter === option.letter;
-                  const isPulsing = pulsingLetter === option.letter;
-
-                  let containerClass =
-                    "border-zinc-800 bg-zinc-950/60 hover:bg-zinc-800/75 hover:border-zinc-600 text-zinc-100 cursor-pointer";
-                  let badgeClass =
-                    "bg-zinc-900 border-zinc-700 text-zinc-300 group-hover:border-zinc-500 group-hover:text-white";
-
-                  if (isCorrectVisible) {
-                    containerClass =
-                      "border-[#22c55e] bg-[#22c55e]/14 text-zinc-50 cursor-default shadow-[0_0_24px_-6px_rgba(34,197,94,0.35)]";
-                    badgeClass =
-                      "bg-[#22c55e] border-[#22c55e] text-zinc-950 font-bold";
-                  } else if (isWrongSelected) {
-                    containerClass =
-                      "border-[#ef4444]/70 bg-[#3f3f46]/45 text-zinc-300 cursor-not-allowed";
-                    badgeClass =
-                      "bg-[#ef4444]/20 border-[#ef4444]/60 text-[#ef4444]";
-                  } else if (isLockedUntouched) {
-                    containerClass =
-                      "border-zinc-800/60 bg-zinc-950/35 text-zinc-500 opacity-45 cursor-not-allowed";
-                    badgeClass = "bg-zinc-900/60 border-zinc-800 text-zinc-600";
-                  }
-
-                  return (
-                    <div
-                      key={option.letter}
-                      className={`group rounded-xl border transition-all duration-200 ${containerClass} ${isShaking ? "animate-fd-shake" : ""
-                        } ${isPulsing ? "animate-fd-success-pulse" : ""}`}
-                    >
-                      <button
-                        type="button"
-                        disabled={isTried || isFinished}
-                        onClick={() => handleSelectOption(option)}
-                        className="w-full text-left px-3.5 py-3.5 sm:px-4 sm:py-4 flex items-start gap-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/70 rounded-xl disabled:cursor-inherit"
+                ) : (
+                  <div className="animate-fd-reveal mt-5 pt-4 border-t border-zinc-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-semibold ${perfMeta.badgeClass}`}
                       >
-                        <span
-                          className={`shrink-0 mt-0.5 h-7 w-7 rounded-lg border font-mono text-xs font-semibold flex items-center justify-center transition-colors ${badgeClass}`}
-                        >
-                          {isCorrectVisible ? (
-                            <Check className="h-4 w-4 stroke-[2.75]" />
-                          ) : isWrongSelected ? (
-                            <X className="h-4 w-4 stroke-[2.5]" />
-                          ) : (
-                            option.letter
-                          )}
-                        </span>
-                        <div className="flex-1 space-y-2 min-w-0">
-                          {option.text && (
-                            <span
-                              className={`block text-sm sm:text-[0.95rem] leading-relaxed ${isWrongSelected
-                                ? "line-through decoration-[#ef4444]/55 text-zinc-400"
-                                : ""
-                                }`}
-                            >
-                              <MathText text={option.text} />
-                            </span>
-                          )}
-                        </div>
-                      </button>
-
-                      {option.image && (
-                        <div className="px-3.5 pb-3.5 pl-14 sm:px-4 sm:pb-4 sm:pl-[3.625rem]">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setLightboxImage({
-                                src: option.image as string,
-                                alt: `Alternativa ${option.letter} — ${question.discipline}`,
-                                caption: `${question.discipline} — Alternativa ${option.letter}`,
-                              })
-                            }
-                            title={`Ampliar imagem da alternativa ${option.letter}`}
-                            className="group/optimg relative rounded-lg bg-zinc-100 p-2 inline-flex border border-zinc-700/60 hover:border-emerald-500/70 cursor-zoom-in transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/70"
-                          >
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={option.image}
-                              alt={`Alternativa ${option.letter}`}
-                              loading="lazy"
-                              className="max-h-36 w-auto object-contain rounded"
-                            />
-                            <span className="absolute top-1.5 right-1.5 h-6 w-6 rounded-md bg-zinc-950/85 border border-zinc-700 text-emerald-400 flex items-center justify-center opacity-85 group-hover/optimg:opacity-100 transition-opacity">
-                              <ZoomIn className="h-3.5 w-3.5" />
-                            </span>
-                          </button>
-                        </div>
-                      )}
-
-                      {(isTried || isRevealedCorrect) && (
-                        <div
-                          className={`animate-fd-reveal mx-3.5 mb-3.5 sm:mx-4 sm:mb-4 px-3 py-2.5 rounded-lg border text-xs sm:text-[13px] leading-relaxed flex items-start gap-2.5 ${isCorrectVisible
-                            ? "bg-[#22c55e]/12 border-[#22c55e]/35 text-emerald-100"
-                            : "bg-[#ef4444]/10 border-[#ef4444]/30 text-zinc-200"
-                            }`}
-                        >
-                          {isCorrectVisible ? (
-                            <CheckCircle2 className="h-4 w-4 text-[#22c55e] shrink-0 mt-0.5" />
-                          ) : (
-                            <XCircle className="h-4 w-4 text-[#ef4444] shrink-0 mt-0.5" />
-                          )}
-                          <div>
-                            <span
-                              className={`font-semibold mr-1.5 ${isCorrectVisible
-                                ? "text-[#22c55e]"
-                                : "text-red-400"
-                                }`}
-                            >
-                              {isRevealedCorrect
-                                ? `Resposta correta (${option.letter}):`
-                                : isCorrectSelected
-                                  ? "Resposta correta:"
-                                  : `Por que ${option.letter} não está correta:`}
-                            </span>
-                            <MathText text={option.feedback} />
-                          </div>
-                        </div>
-                      )}
+                        {isSolved ? (
+                          <Trophy className="h-3.5 w-3.5" />
+                        ) : (
+                          <XCircle className="h-3.5 w-3.5" />
+                        )}
+                        {perfMeta.title}
+                      </span>
+                      <span className="text-sm tracking-widest select-none">
+                        {buildEmojiRow(attempts, isSolved)}
+                      </span>
                     </div>
-                  );
-                })}
-              </div>
 
-              {/* Rodapé do Card */}
-              {!isFinished ? (
-                <div className="mt-5 pt-4 border-t border-zinc-800/70 flex items-center justify-between text-xs text-zinc-500">
-                  <span>
-                    {attemptCount === 0
-                      ? `Você tem ${MAX_ATTEMPTS} tentativas — acertar de 1ª garante pontuação máxima.`
-                      : `Restam ${MAX_ATTEMPTS - attemptCount} ${MAX_ATTEMPTS - attemptCount === 1
-                        ? "tentativa"
-                        : "tentativas"
-                      }. Releia com atenção e tente novamente.`}
-                  </span>
-                  <span className="hidden sm:inline font-mono text-[11px] text-zinc-600">
-                    Teclas A–E
-                  </span>
-                </div>
-              ) : (
-                <div className="animate-fd-reveal mt-5 pt-4 border-t border-zinc-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5">
-                    <span
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-semibold ${perfMeta.badgeClass}`}
-                    >
-                      {isSolved ? (
-                        <Trophy className="h-3.5 w-3.5" />
-                      ) : (
-                        <XCircle className="h-3.5 w-3.5" />
+                    <div className="flex items-center gap-2 flex-wrap">
+                      {nextPendingArea && (
+                        <button
+                          type="button"
+                          onClick={() => handleSelectTab(nextPendingArea)}
+                          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-100 font-medium text-xs sm:text-sm transition-colors cursor-pointer"
+                        >
+                          Ir para {ENEM_AREA_META[nextPendingArea].shortLabel}
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </button>
                       )}
-                      {perfMeta.title}
-                    </span>
-                    <span className="text-sm tracking-widest select-none">
-                      {buildEmojiRow(attempts, isSolved)}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-2 flex-wrap">
-                    {nextPendingArea && (
                       <button
                         type="button"
-                        onClick={() => handleSelectTab(nextPendingArea)}
-                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-100 font-medium text-xs sm:text-sm transition-colors cursor-pointer"
+                        onClick={() => setActiveModal("result")}
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#22c55e] hover:bg-emerald-400 text-zinc-950 font-semibold text-xs sm:text-sm transition-colors cursor-pointer"
                       >
-                        Ir para {ENEM_AREA_META[nextPendingArea].shortLabel}
-                        <ArrowRight className="h-3.5 w-3.5" />
+                        <BookOpen className="h-4 w-4" />
+                        Ver Gabarito
                       </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => setActiveModal("result")}
-                      className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#22c55e] hover:bg-emerald-400 text-zinc-950 font-semibold text-xs sm:text-sm transition-colors cursor-pointer"
-                    >
-                      <BookOpen className="h-4 w-4" />
-                      Ver Gabarito
-                    </button>
+                    </div>
                   </div>
-                </div>
-              )}
-            </>
-          )}
-        </article>
+                )}
+              </>
+            )}
+          </article>
         )}
 
         {/* Faixa compacta de Track dos últimos 7 dias */}
